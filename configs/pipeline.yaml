@@ -1,0 +1,4 @@
+﻿# Pipeline configuration
+model: yolo26m-pose
+imgsz: 960
+half: true

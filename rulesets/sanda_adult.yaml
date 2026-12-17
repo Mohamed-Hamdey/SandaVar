@@ -1,0 +1,23 @@
+﻿# IWUF Sanda Adult Ruleset
+# Fill from official 2024 rules
+ruleset: sanda_adult
+source: null
+ring:
+  width_m: null
+  length_m: null
+round:
+  rounds_to_win: null
+  round_seconds: null
+  rest_seconds: null
+scoring:
+  punch_head: null
+  punch_body: null
+  kick_head: null
+  kick_body: null
+  kick_leg: null
+  takedown: null
+  ring_out: null
+legal_zones:
+  punch: [head, torso]
+  kick: [head, torso, legs]
+cooldown_seconds: 0.4

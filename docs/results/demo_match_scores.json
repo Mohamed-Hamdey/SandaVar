@@ -1,0 +1,19 @@
+{
+  "n_matches": 3,
+  "scores_by_match": {
+    "mo1.f137": {
+      "red": 10,
+      "blue": 15
+    },
+    "mo3.f399": {
+      "red": 19,
+      "blue": 8
+    },
+    "mo8.f399": {
+      "red": 26,
+      "blue": 14
+    }
+  },
+  "total_red": 55,
+  "total_blue": 37
+}

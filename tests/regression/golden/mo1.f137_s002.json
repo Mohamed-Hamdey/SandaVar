@@ -1,0 +1,11 @@
+{
+  "arrays": {
+    "body_scale": "bfd9582e2be6a64c6ca29b98326570cdc5def5b31f227b49efcf32a31bb1db01",
+    "kpts": "87a5abd06cf0817aa3f548668ec7e51b0a01e2446f5c231f94eeb4b785f6f364",
+    "valid": "7318eb17559887b92d67e1d2e048685c70bb66f6b9ddfe40b919d304ce3bee8f",
+    "version": "59faa8686bcb11de20288767579cb1537fa3aba65f425a757240e5557e530b4e"
+  },
+  "candidates_sha256": "7bb0acc56666b827ddb6f592e96b8b49965ee0a21b6fb4ac00365d60c6688da3",
+  "n_candidates": 2,
+  "shot_id": "mo1.f137_s002"
+}

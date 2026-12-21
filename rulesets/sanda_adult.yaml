@@ -1,23 +1,181 @@
-﻿# IWUF Sanda Adult Ruleset
-# Fill from official 2024 rules
+﻿# =============================================================================
+# KungfuEyes: IWUF Sanda Adult Ruleset
+# =============================================================================
+# OFFICIAL SOURCE
+#   IWUF Wushu Sanda Competition Rules & Judging Methods (2024)
+#   https://www.iwuf.org/xhimg/soft/240912/WUSHU-SANDA-COMPETITION-RULES-JUDGING-METHODS-2024.pdf
+#   "Art." numbers below refer to that document.
+#
+# SECONDARY SOURCE (interpretation only, used where marked [2023-course])
+#   IWUF 2023 International Wushu Judges Training Course, "Sanda Rules & Judging Methods"
+#
+# TAGS
+#   [engineering]  = a software tuning parameter, NOT part of the rules
+#   [project]      = a scope decision made for this project
+#
+# Filled on 2026-12-17. Re-check against the PDF whenever IWUF publishes a new edition.
+# =============================================================================
+
 ruleset: sanda_adult
-source: null
+source: "IWUF Wushu Sanda Competition Rules & Judging Methods (2024)"
+source_url: "https://www.iwuf.org/xhimg/soft/240912/WUSHU-SANDA-COMPETITION-RULES-JUDGING-METHODS-2024.pdf"
+filled_on: "2026-12-17"
+
+# -----------------------------------------------------------------------------
+# Athletes
+# -----------------------------------------------------------------------------
+athletes:
+  adult_age_range: [18, 40]        # Art. 3.1 (official adult division, 40 inclusive)
+  project_scope_min_age: 21        # [project] you chose 21+, which sits inside the official range
+  colors: [red, blue]              # Art. 7.2: red and blue sets of clothing and protective gear
+
+# -----------------------------------------------------------------------------
+# Ring (leitai platform), Art. 30
+# -----------------------------------------------------------------------------
 ring:
-  width_m: null
-  length_m: null
+  width_m: 8.0                     # Art. 30.1: contest area 8 m x 8 m
+  length_m: 8.0
+  height_m: 0.80                   # Art. 30.1: raised platform, 80 cm high
+  border_line_cm: 5                # Art. 30.1: red border line, 5 cm wide, marks the edge of the contest area
+  warning_line_inset_m: 0.90       # Art. 30.1: yellow warning line, 90 cm inside from each edge
+  warning_line_cm: 10
+  safety_mat_width_m: 2.0          # Art. 30.2: surrounding safety mat, 2 m wide, 30 cm high
+  safety_mat_height_m: 0.30
+  # "Off the platform" (Art. 21.1.1): ANY body part used as support or making firm contact
+  # with the outer safety mats or the ground counts as off-platform. This is stricter than
+  # "both feet outside", so the ring-out detector must check hands, knees, and hips too.
+
+# -----------------------------------------------------------------------------
+# Round structure, Art. 2.2 and Art. 24.3.1
+# -----------------------------------------------------------------------------
 round:
-  rounds_to_win: null
-  round_seconds: null
-  rest_seconds: null
+  rounds_to_win: 2                 # first to win two rounds wins the bout
+  max_rounds: 3
+  round_seconds: 120               # adults: 2 minutes (1:30 is for children, junior, and youth)
+  rest_seconds: 60
+
+# -----------------------------------------------------------------------------
+# Scoring, Art. 21
+# Keys keep the names from your original file where possible.
+# CHANGED: kick_leg -> kick_thigh, because only the THIGH scores (Art. 19.1, 21.2.2).
+# -----------------------------------------------------------------------------
 scoring:
-  punch_head: null
-  punch_body: null
-  kick_head: null
-  kick_body: null
-  kick_leg: null
-  takedown: null
-  ring_out: null
+  # --- Strikes ---
+  punch_head: 1                    # Art. 21.2.1: effective punch to head or torso = 1
+  punch_body: 1                    # (torso)
+  kick_head: 2                     # Art. 21.1.3: effective leg technique to head or torso = 2
+  kick_body: 2                     # (torso)
+  kick_thigh: 1                    # Art. 21.2.2: effective leg technique to thigh = 1
+
+  # --- Falls and ring-outs ---
+  takedown: 2                      # Art. 21.1.2: opponent falls while you remain standing = 2
+                                   # (knockdown, throw, or the opponent's own fall; [2023-course])
+  ring_out: 2                      # Art. 21.1.1: opponent falls off the platform = 2
+  both_fall_later_faller: 1        # Art. 21.2.3: both fall one after the other, the later one gets 1
+
+  # --- Proactive falling (sweeps) ---
+  proactive_fall_stands_up: 2      # Art. 21.1.4: fall on purpose, opponent falls, you stand up in one flow = 2
+  proactive_fall_not_standing: 1   # Art. 21.2.4: same, but you do not stand up in a flowing motion = 1
+  proactive_fall_not_up_in_3s: 1   # Art. 21.2.6: you fall on purpose and stay down 3 s, opponent gets 1
+
+  # --- Referee-called events (not visible to a camera) ---
+  appointed_attack_failure: 1      # Art. 21.2.5: ordered to attack, no attack within 5 s, opponent gets 1
+  forcible_count: 2                # Art. 21.1.5: receiving a forcible count gives the opponent 2
+  warning: 2                       # Art. 21.1.6: receiving a warning (personal foul) gives the opponent 2
+  admonition: 1                    # Art. 21.2.7: receiving an admonition (technical foul) gives the opponent 1
+
+# Art. 21.1.3 note: when one attacking movement produces several scoring effects, each
+# effect is added (for example a kick that scores and also knocks the opponent down).
+# Do NOT deduplicate across different effect types. Confirm your reading with a coach.
+cumulative_scoring: true
+
+# -----------------------------------------------------------------------------
+# Target zones, Art. 19 and Art. 20
+# -----------------------------------------------------------------------------
 legal_zones:
-  punch: [head, torso]
-  kick: [head, torso, legs]
-cooldown_seconds: 0.4
+  punch: [head, torso]             # punches score only on head and torso
+  kick: [head, torso, thigh]       # leg techniques: head and torso = 2, thigh = 1
+
+prohibited_zones:                  # Art. 20.1: striking these is a personal foul (warning)
+  - back_of_head
+  - neck
+  - crotch
+
+neutral_zones:                     # [2023-course] neither scoring nor prohibited: no point, no foul
+  - shoulders
+  - upper_limbs
+  - lower_leg
+  - heel
+  - sole
+  - instep
+
+# -----------------------------------------------------------------------------
+# No score, Art. 21.3
+# -----------------------------------------------------------------------------
+no_score_when:
+  - technique_not_clear_or_not_effective   # 21.3.1 (blocked or glancing contact)
+  - both_fall_off_platform                 # 21.3.2
+  - both_fall_simultaneously               # 21.3.2
+  - failed_proactive_fall_stands_in_3s     # 21.3.3 (no contact, stands within 3 s)
+  - strike_during_clinch                   # 21.3.4 (clinch exchanges do not score)
+
+# How a strike is judged "effective" (Art. 21.1.3, four aspects). Useful as feature ideas:
+#   attack:       clear technique, precise force point, clearly lands on a scoring part
+#   defense:      no matching defensive action, or the hit lands before the defense
+#   displacement: the struck body sways, shakes, or moves
+#   sound:        a crisp or dull impact sound (not available from pose alone)
+
+# -----------------------------------------------------------------------------
+# Timings that matter for detectors
+# -----------------------------------------------------------------------------
+timing:
+  clinch_stop_seconds: 2           # Art. 23.4: clinch of 2 s without a throw stops the match
+  proactive_fall_standup_seconds: 3   # Art. 23.5 and 21.2.6
+  appointed_attack_seconds: 5      # Art. 21.2.5 and 23.6
+  forcible_count_seconds: 8        # forcible count is 8 s ([2023-course]); 10 s ends the bout if not recovered
+  knockdown_loss_seconds: 10       # Art. 24.1.2
+
+# -----------------------------------------------------------------------------
+# Round and bout outcomes, Art. 24
+# -----------------------------------------------------------------------------
+round_outcome:
+  forcible_counts_to_lose_round: 2     # Art. 24.2.2
+  off_platform_to_lose_round: 2        # Art. 24.2.3
+  tiebreak_order:                      # Art. 24.2.4
+    - fewer_warnings
+    - fewer_admonitions
+    - lighter_weight_on_the_day
+
+bout_outcome:
+  forcible_counts_to_lose_bout: 3      # Art. 24.1.3
+  personal_fouls_to_disqualify: 3      # Art. 22.3.3
+  point_gap_to_end_bout: 12            # Art. 24.1.4: a 12-point gap, confirmed by the 5 sideline judges
+
+# -----------------------------------------------------------------------------
+# What the camera can and cannot see [project]
+#   vision               = the system detects it from video
+#   vision_experimental  = attempted, expected to be less reliable
+#   operator             = needs a person (a referee call or gesture), entered by hand or skipped
+# -----------------------------------------------------------------------------
+event_sources:
+  punch_head: vision
+  punch_body: vision
+  kick_head: vision
+  kick_body: vision
+  kick_thigh: vision
+  takedown: vision
+  ring_out: vision
+  both_fall_later_faller: vision
+  proactive_fall_stands_up: vision_experimental
+  proactive_fall_not_standing: vision_experimental
+  proactive_fall_not_up_in_3s: vision
+  appointed_attack_failure: operator
+  forcible_count: operator
+  warning: operator
+  admonition: operator
+
+# -----------------------------------------------------------------------------
+# Engine parameters [engineering]: NOT rules, tune on validation data
+# -----------------------------------------------------------------------------
+engine:
+  cooldown_seconds: 0.4            # merge duplicate candidates from the same fighter and limb

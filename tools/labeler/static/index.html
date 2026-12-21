@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>KungfuEyes Labeler</title>
+<style>
+  body { margin: 0; background: #111; color: #eee; font-family: monospace; display: flex; flex-direction: column; align-items: center; }
+  #video-container { position: relative; width: 720px; margin-top: 20px; }
+  video { width: 100%; display: block; background: #000; }
+  #hud { position: absolute; top: 10px; left: 10px; font-size: 24px; text-shadow: 2px 2px 4px #000; }
+  #stats { margin-top: 20px; font-size: 18px; }
+  #keys { margin-top: 20px; font-size: 14px; color: #888; text-align: center; line-height: 1.6; }
+  .flash { animation: flash 0.25s; }
+  @keyframes flash { 0% { background: #fff; } 100% { background: transparent; } }
+</style>
+</head>
+<body>
+  <div id="video-container">
+    <video id="player" autoplay muted></video>
+    <div id="hud"></div>
+  </div>
+  <div id="stats">Loading...</div>
+  <div id="keys">
+    [Y] Accept · [N] Reject · [B] Blocked · [C] Clinch · [G] Glancing<br>
+    [Tab] Swap Side · [P] Punch · [K] Kick · [H] Head · [T] Torso · [L] Thigh<br>
+    [S] Skip · [Z] Undo · [Space] Replay · [Q] Quit
+  </div>
+
+<script>
+const player = document.getElementById('player');
+const hud = document.getElementById('hud');
+const statsEl = document.getElementById('stats');
+
+let currentCand = null;
+let prefill = {};
+
+function updateHud() {
+  const color = prefill.side === 'red' ? '#f44' : '#44f';
+  hud.innerHTML = `<span style="color:${color}">${prefill.side.toUpperCase()}</span> ${prefill.technique.toUpperCase()} ${prefill.zone.toUpperCase()}`;
+}
+
+async function loadNext() {
+  const res = await fetch('/next?mode=review');
+  const data = await res.json();
+  if (data.done) {
+    statsEl.textContent = "All done! Take a break.";
+    player.src = "";
+    return;
+  }
+  currentCand = data.cand_id;
+  prefill = data.prefill;
+  
+  player.src = data.clip_url;
+  player.playbackRate = 0.5;
+  player.play();
+  updateHud();
+  
+  // Preload next 5
+  for (const url of data.preloads) {
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'video';
+    link.href = url;
+    document.head.appendChild(link);
+  }
+  
+  updateStats();
+}
+
+player.onended = () => {
+  player.playbackRate = 1.0;
+  player.currentTime = 0;
+  player.play();
+};
+
+async function updateStats() {
+  const res = await fetch('/stats');
+  const s = await res.json();
+  statsEl.textContent = `Labeled: ${s.labeled} / ${s.total} (Remaining: ${s.remaining})`;
+}
+
+async function submitLabel(effective, reason = null, skipped = false) {
+  const payload = {
+    cand_id: currentCand,
+    effective: effective,
+    side: prefill.side,
+    technique: prefill.technique,
+    zone: prefill.zone,
+    reason: reason,
+    skipped: skipped
+  };
+  await fetch('/label', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+  document.body.classList.add('flash');
+  setTimeout(() => document.body.classList.remove('flash'), 250);
+  loadNext();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!currentCand) return;
+  const k = e.key.toLowerCase();
+  
+  if (k === 'y') submitLabel(true);
+  else if (k === 'n') submitLabel(false, 'none');
+  else if (k === 'b') submitLabel(false, 'blocked');
+  else if (k === 'c') submitLabel(false, 'clinch');
+  else if (k === 'g') submitLabel(false, 'glancing');
+  else if (k === 's') submitLabel(false, 'skipped', true);
+  else if (k === ' ') { e.preventDefault(); player.currentTime = 0; player.playbackRate = 0.5; player.play(); }
+  else if (k === 'p') { prefill.technique = 'punch'; updateHud(); }
+  else if (k === 'k') { prefill.technique = 'kick'; updateHud(); }
+  else if (k === 'h') { prefill.zone = 'head'; updateHud(); }
+  else if (k === 't') { prefill.zone = 'torso'; updateHud(); }
+  else if (k === 'l') { prefill.zone = 'thigh'; updateHud(); }
+  else if (e.key === 'Tab') { e.preventDefault(); prefill.side = prefill.side === 'red' ? 'blue' : 'red'; updateHud(); }
+});
+
+loadNext();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+test:
+  - mo1.f137
+  - mo3.f399
+  - mo8.f399
+
+val:
+  
+  - mo2.f398  
+
+train:
+  - mo4.f399 
+  - mo5.f399  
+  - mo6.f399  
+  - mo7.f399
+  - mo9.f399
+  - mo10.f399

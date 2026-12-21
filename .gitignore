@@ -1,0 +1,29 @@
+# data is never committed (AGENTS.md 1.4)
+data/
+out/
+runs/
+wandb/
+
+# weights and media (artifacts go to HF Hub, not git)
+*.pt
+*.onnx
+*.mp4
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# editors / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,61 @@
+model:
+  name: yolo26m-pose.pt
+  imgsz: 640
+  half: true
+
+smoothing:
+  min_cutoff: 1.0
+  beta: 0.05
+  d_cutoff: 1.0
+  kp_conf_min: 0.3
+  gap_fill_sec: 0.2
+
+zones:
+  head_u_min: 1.05
+  head_u_max: 1.9
+  head_v_max: 0.7
+  torso_u_min: 0.0
+  torso_u_max: 1.05
+  torso_v_max: 0.7
+  thigh_v_max: 0.6
+
+closing:
+  h_min: 4.0
+  p_min: 2.0
+  distance_sec: 0.25
+
+gates:
+  extension_min: 0.75
+  proximity_max: 0.4
+  approach_cos_min: 0.3
+  valid_frac_min: 0.8
+  prox_pre_sec: 0.15
+  prox_post_sec: 0.25
+  contact_pre_sec: 0.1
+  contact_post_sec: 0.25
+
+clinch:
+  hip_dist_max_l: 0.9
+  min_dur_sec: 0.5
+  wrist_torso_dist_l: 0.3
+
+ringout:
+  margin_m: 0.05
+  min_dur_sec: 0.1
+  ankle_speed_max_l: 1.0
+  simult_sec: 0.3
+
+falls:
+  baseline_sec: 3.0
+  drop_l: 0.6
+  drop_window_sec: 0.5
+  low_hold_sec: 0.4
+  takedown_window_sec: 1.0
+  standing_tol_l: 0.25
+  both_fall_sec: 1.0
+
+window:
+  pre_sec: 0.3
+  post_sec: 0.3
+
+cooldown_sec: 0.4

@@ -1,1 +1,1 @@
-﻿# Placeholder for rules engine tests
+# Placeholder for rules engine tests

@@ -20,11 +20,14 @@ def download_video(url: str, match_id: str, out_dir: Path) -> None:
     output_template = str(out_dir / f"{match_id}.%(ext)s")
     cmd = [
         "yt-dlp",
-        "-f", "bestvideo[height>=720]+bestaudio/best[height>=720]",
-        "--merge-output-format", "mp4",
+        "-f",
+        "bestvideo[height>=720]+bestaudio/best[height>=720]",
+        "--merge-output-format",
+        "mp4",
         "--no-playlist",
         "--restrict-filenames",
-        "-o", output_template,
+        "-o",
+        output_template,
         url,
     ]
     print(f"⬇️  Downloading {match_id}: {url}")

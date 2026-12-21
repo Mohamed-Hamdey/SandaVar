@@ -1,4 +1,5 @@
 """Generate stratified QC sample from shots_qc.csv."""
+
 import csv
 import random
 from pathlib import Path
@@ -24,4 +25,4 @@ with open(out_path, "w", newline="", encoding="utf-8") as f:
 print(f"Sampled {len(sample)} shots for QC")
 for s in sample:
     dur = min(5.0, float(s["duration_sec"]))
-    print(f'  ffplay -ss {s["start_sec"]} -t {dur} data/raw_videos/{s["source"]}')
+    print(f"  ffplay -ss {s['start_sec']} -t {dur} data/raw_videos/{s['source']}")

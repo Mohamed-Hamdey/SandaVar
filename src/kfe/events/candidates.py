@@ -104,17 +104,17 @@ def _gate(
         return None
 
     # Clinch detection: if hip distance < 0.5 * L for > 0.5s around contact
-    hip_dist = float(np.linalg.norm(
-        track.kpts[ci, slot, 11, :2] - track.kpts[ci, opp, 11, :2]
-    )) / l_att
+    hip_dist = (
+        float(np.linalg.norm(track.kpts[ci, slot, 11, :2] - track.kpts[ci, opp, 11, :2])) / l_att
+    )
     clinch = hip_dist < 0.5
 
     technique: Technique = "punch" if "wrist" in limb else "kick"
     side: Side = "red" if slot == 0 else "blue"  # Metadata only; ID uses slot
-    
+
     # COLOR-INDEPENDENT ID: uses slot (0/1) instead of side
     cand_id = f"{track.shot_id}_{pk}_{slot}_{limb}"
-    
+
     return Candidate(
         cand_id=cand_id,
         shot_id=track.shot_id,
@@ -128,12 +128,13 @@ def _gate(
         clinch=clinch,
     )
 
+
 def find_candidates(track: FighterTrack, cfg: PipelineConfig) -> list[Candidate]:
     """Find strike candidates: closing-speed peaks gated at contact time."""
     dt = 1.0 / track.fps
     n_min = max(1, round(cfg.closing.distance_sec * track.fps))
     out: list[Candidate] = []
-    
+
     for slot in (0, 1):
         for limb in _LIMBS:
             d = _distance(track, slot, limb)
@@ -143,14 +144,14 @@ def find_candidates(track: FighterTrack, cfg: PipelineConfig) -> list[Candidate]
             peaks, _ = find_peaks(
                 c, height=cfg.closing.h_min, prominence=cfg.closing.p_min, distance=n_min
             )
-            
+
             # Dedup: keep only the highest peak within cooldown window
             cooldown_frames = round(cfg.gates.cooldown_sec * track.fps)
             kept_peaks = []
             for pk in peaks:
                 if not kept_peaks or pk - kept_peaks[-1] > cooldown_frames:
                     kept_peaks.append(pk)
-            
+
             for pk in kept_peaks:
                 cand = _gate(track, cfg, slot, limb, d, int(pk))
                 if cand is not None:

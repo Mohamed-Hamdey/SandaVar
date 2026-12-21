@@ -1,7 +1,7 @@
 """Identity continuity tracker using Hungarian matching + IoU."""
+
 import numpy as np
 from scipy.optimize import linear_sum_assignment
-from typing import Dict, List, Optional, Tuple
 
 # COCO keypoint indices for torso distance calculation
 TORSO_KPS = [5, 6, 11, 12]  # L/R shoulder, L/R hip
@@ -13,11 +13,11 @@ def compute_iou(box1: np.ndarray, box2: np.ndarray) -> float:
     y1 = max(box1[1], box2[1])
     x2 = min(box1[2], box2[2])
     y2 = min(box1[3], box2[3])
-    
+
     inter = max(0, x2 - x1) * max(0, y2 - y1)
     area1 = (box1[2] - box1[0]) * (box1[3] - box1[1])
     area2 = (box2[2] - box2[0]) * (box2[3] - box2[1])
-    
+
     if area1 == 0 or area2 == 0:
         return 0.0
     return inter / (area1 + area2 - inter)
@@ -36,28 +36,28 @@ def compute_torso_distance(kpts1: np.ndarray, kpts2: np.ndarray) -> float:
 
 class FighterTracker:
     """Maintains Red/Blue identity across frames via Hungarian matching."""
-    
+
     def __init__(self, iou_threshold: float = 0.3, max_dist: float = 80.0):
         self.iou_threshold = iou_threshold
         self.max_dist = max_dist
-        self.prev_red: Optional[Dict] = None
-        self.prev_blue: Optional[Dict] = None
+        self.prev_red: dict | None = None
+        self.prev_blue: dict | None = None
         self.miss_count_red = 0
         self.miss_count_blue = 0
         self.max_misses = 15  # ~0.5s at 30fps before identity reset
-    
-    def update(self, current_result: Dict) -> Dict:
+
+    def update(self, current_result: dict) -> dict:
         """Match current detections to previous identities.
-        
+
         Args:
             current_result: Output from select_fighters() for current frame
-            
+
         Returns:
             Same structure but with consistent 'red'/'blue' assignments
         """
         curr_red = current_result.get("red")
         curr_blue = current_result.get("blue")
-        
+
         # If no previous state, accept current as-is
         if self.prev_red is None and self.prev_blue is None:
             self.prev_red = curr_red
@@ -65,7 +65,7 @@ class FighterTracker:
             self.miss_count_red = 0 if curr_red else 1
             self.miss_count_blue = 0 if curr_blue else 1
             return current_result
-        
+
         # Build cost matrix for Hungarian matching
         prev_fighters = []
         prev_labels = []
@@ -75,23 +75,26 @@ class FighterTracker:
         if self.prev_blue is not None:
             prev_fighters.append(self.prev_blue)
             prev_labels.append("blue")
-        
+
         curr_fighters = []
         curr_labels_map = {}
         if curr_red is not None:
             curr_fighters.append(curr_red)
-            curr_labels_map[len(curr_fighters)-1] = "red"
+            curr_labels_map[len(curr_fighters) - 1] = "red"
         if curr_blue is not None:
             curr_fighters.append(curr_blue)
-            curr_labels_map[len(curr_fighters)-1] = "blue"
-        
+            curr_labels_map[len(curr_fighters) - 1] = "blue"
+
         n_prev = len(prev_fighters)
         n_curr = len(curr_fighters)
-        
-        result = {"red": None, "blue": None, 
-                  "referee_indices": current_result.get("referee_indices", []),
-                  "ignored_indices": current_result.get("ignored_indices", [])}
-        
+
+        result = {
+            "red": None,
+            "blue": None,
+            "referee_indices": current_result.get("referee_indices", []),
+            "ignored_indices": current_result.get("ignored_indices", []),
+        }
+
         if n_prev == 0 or n_curr == 0:
             # No match possible; carry forward or reset
             if n_curr > 0:
@@ -102,7 +105,7 @@ class FighterTracker:
             self.prev_red = curr_red
             self.prev_blue = curr_blue
             return result
-        
+
         # Cost matrix: lower = better match
         cost = np.zeros((n_prev, n_curr))
         for i, pf in enumerate(prev_fighters):
@@ -111,20 +114,20 @@ class FighterTracker:
                 dist = compute_torso_distance(pf["kpts"], cf["kpts"])
                 # Combined cost: high IoU + low distance = good match
                 cost[i, j] = (1.0 - iou) * 2.0 + (dist / self.max_dist)
-        
+
         # Hungarian assignment
         row_ind, col_ind = linear_sum_assignment(cost)
-        
+
         matched_prev = set()
         matched_curr = set()
-        
+
         for r, c in zip(row_ind, col_ind):
             if cost[r, c] < 1.5:  # Threshold for valid match
                 label = prev_labels[r]
                 result[label] = curr_fighters[c]
                 matched_prev.add(r)
                 matched_curr.add(c)
-        
+
         # Handle unmatched
         for i in range(n_prev):
             if i not in matched_prev:
@@ -133,14 +136,14 @@ class FighterTracker:
             if j not in matched_curr:
                 label = curr_labels_map[j]
                 result[label] = curr_fighters[j]
-        
+
         # Update state
         self.prev_red = result["red"]
         self.prev_blue = result["blue"]
         self._update_miss_counts(result["red"], result["blue"])
-        
+
         return result
-    
+
     def _increment_miss(self, label: str):
         if label == "red":
             self.miss_count_red += 1
@@ -152,7 +155,7 @@ class FighterTracker:
             if self.miss_count_blue > self.max_misses:
                 self.prev_blue = None
                 self.miss_count_blue = 0
-    
+
     def _update_miss_counts(self, curr_red, curr_blue):
         self.miss_count_red = 0 if curr_red else self.miss_count_red + 1
         self.miss_count_blue = 0 if curr_blue else self.miss_count_blue + 1

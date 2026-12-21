@@ -1,7 +1,10 @@
 """Test full QC renderer on mo1 shot."""
+
+from pathlib import Path
+
 import cv2
 import numpy as np
-from pathlib import Path
+
 from kfe.ui.qc_renderer import QCRRenderer
 
 pose_path = Path("data/poses/mo1.f137_s001.npz")
@@ -20,7 +23,7 @@ for fi in range(min(120, len(data["frames"]))):
     ret, frame = cap.read()
     if not ret:
         break
-    
+
     vis = renderer.render(frame, data["boxes"][fi], data["kpts"][fi])
     out_frames.append(vis)
 
@@ -29,7 +32,7 @@ cap.release()
 # Save key frames
 out_dir = Path("data/qc_render_test")
 out_dir.mkdir(exist_ok=True)
-for idx, name in [(0,"start"), (60,"mid"), (-1,"end")]:
+for idx, name in [(0, "start"), (60, "mid"), (-1, "end")]:
     cv2.imwrite(str(out_dir / f"mo1_qc_{name}.jpg"), out_frames[idx])
 
 print(f"✅ Saved QC render frames to {out_dir}")

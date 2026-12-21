@@ -1,8 +1,11 @@
 """Quick test: visualize fighter selection on one frame."""
-import cv2
-import numpy as np
+
 import json
 from pathlib import Path
+
+import cv2
+import numpy as np
+
 from kfe.scene.fighters import select_fighters
 
 # Dynamically find the first valid pose file for mo1
@@ -38,10 +41,7 @@ ring_pts = np.array(calib["source_points_px"], dtype=np.float32)
 
 # Run selection
 result = select_fighters(
-    boxes=data["boxes"][frame_idx],
-    kpts=data["kpts"][frame_idx],
-    frame=frame,
-    ring_polygon=ring_pts
+    boxes=data["boxes"][frame_idx], kpts=data["kpts"][frame_idx], frame=frame, ring_polygon=ring_pts
 )
 
 # Visualize
@@ -51,9 +51,10 @@ for side, color in colors_map.items():
     if result[side]:
         box = result[side]["box"].astype(int)
         cv2.rectangle(vis, (box[0], box[1]), (box[2], box[3]), color, 3)
-        label = f"{side.upper()} R:{result[side]['red_score']:.2f} B:{result[side]['blue_score']:.2f}"
-        cv2.putText(vis, label, (box[0], box[1]-10),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
+        label = (
+            f"{side.upper()} R:{result[side]['red_score']:.2f} B:{result[side]['blue_score']:.2f}"
+        )
+        cv2.putText(vis, label, (box[0], box[1] - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
 
 # Draw ring polygon
 cv2.polylines(vis, [ring_pts.astype(int)], True, (0, 255, 0), 2)
@@ -61,7 +62,15 @@ cv2.polylines(vis, [ring_pts.astype(int)], True, (0, 255, 0), 2)
 out_path = "data/fighter_test_mo1.jpg"
 cv2.imwrite(out_path, vis)
 print(f"✅ Saved visualization to {out_path}")
-print(f"Red: {'FOUND' if result['red'] else 'NOT FOUND'} (R:{result['red']['red_score']:.3f}, B:{result['red']['blue_score']:.3f})" if result['red'] else "Red: NOT FOUND")
-print(f"Blue: {'FOUND' if result['blue'] else 'NOT FOUND'} (R:{result['blue']['red_score']:.3f}, B:{result['blue']['blue_score']:.3f})" if result['blue'] else "Blue: NOT FOUND")
+print(
+    f"Red: {'FOUND' if result['red'] else 'NOT FOUND'} (R:{result['red']['red_score']:.3f}, B:{result['red']['blue_score']:.3f})"
+    if result["red"]
+    else "Red: NOT FOUND"
+)
+print(
+    f"Blue: {'FOUND' if result['blue'] else 'NOT FOUND'} (R:{result['blue']['red_score']:.3f}, B:{result['blue']['blue_score']:.3f})"
+    if result["blue"]
+    else "Blue: NOT FOUND"
+)
 print(f"Referees ignored: {len(result['referee_indices'])}")
 print(f"Ignored (low conf/outside): {len(result['ignored_indices'])}")

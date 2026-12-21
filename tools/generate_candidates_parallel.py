@@ -1,4 +1,5 @@
 """Parallel candidate + clip generation across shots (CPU-only)."""
+
 from __future__ import annotations
 
 import json
@@ -6,8 +7,6 @@ import os
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
-from kfe.config import PipelineConfig
-from kfe.io.config_io import load_config
 from tools.generate_candidates import (
     CLIPS_DIR,
     CONFIG_PATH,
@@ -16,7 +15,10 @@ from tools.generate_candidates import (
     process_shot,
 )
 
-TEST_MATCHES = {"mo1.f137", "mo3.f399", "mo8.f399"} # 
+from kfe.config import PipelineConfig
+from kfe.io.config_io import load_config
+
+TEST_MATCHES = {"mo1.f137", "mo3.f399", "mo8.f399"}  #
 
 
 def _work(args: tuple[str, dict]) -> list[dict]:

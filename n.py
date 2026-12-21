@@ -1,7 +1,9 @@
 """Validate mo3 homography mapping."""
-import numpy as np
+
 import json
 from pathlib import Path
+
+import numpy as np
 
 calib_path = Path("configs/rings/mo3.f399.json")
 with open(calib_path) as f:
@@ -27,7 +29,9 @@ center_px = np.mean(ring_pts_px, axis=0)
 px = np.array([center_px[0], center_px[1], 1.0])
 world = H @ px
 world /= world[2]
-print(f"\nRing Center: ({center_px[0]:.0f}, {center_px[1]:.0f}) → ({world[0]:.2f}m, {world[1]:.2f}m)")
+print(
+    f"\nRing Center: ({center_px[0]:.0f}, {center_px[1]:.0f}) → ({world[0]:.2f}m, {world[1]:.2f}m)"
+)
 
 # Check if matrix needs inversion
 if abs(world[0]) > 10 or abs(world[1]) > 10:

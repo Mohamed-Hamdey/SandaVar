@@ -1,13 +1,16 @@
 """Test full pipeline: detection → classification → scoring."""
-import cv2
-import numpy as np
+
 import json
 from pathlib import Path
+
+import cv2
+import numpy as np
+
 from kfe.scene.fighters import select_fighters
-from kfe.scene.tracker import FighterTracker
 from kfe.scene.smoothing import KeypointSmoother
-from kfe.scoring.strike_detector import StrikeDetector, StrikeType
+from kfe.scene.tracker import FighterTracker
 from kfe.scoring.rules import SandaScorer
+from kfe.scoring.strike_detector import StrikeDetector
 
 pose_path = Path("data/poses/mo3.f399_s001.npz")  # Update to actual mo3 file
 data = np.load(pose_path)
@@ -21,9 +24,9 @@ ring_pts = np.array(calib["source_points_px"], dtype=np.float32)
 H = np.array(calib["homography"])
 
 tracker = FighterTracker()
-smoother = KeypointSmoother(dt=1/30)
-detector = StrikeDetector(homography=H, dt=1/30)
-scorer = SandaScorer(head_height_m=1.65, dt=1/30)
+smoother = KeypointSmoother(dt=1 / 30)
+detector = StrikeDetector(homography=H, dt=1 / 30)
+scorer = SandaScorer(head_height_m=1.65, dt=1 / 30)
 
 print("🥊 Processing mo3.f399 through full scoring pipeline...\n")
 
@@ -31,7 +34,8 @@ for fi in range(min(180, len(data["frames"]))):
     frame_idx = data["frames"][fi]
     cap.set(cv2.CAP_PROP_POS_FRAMES, frame_idx)
     ret, frame = cap.read()
-    if not ret: break
+    if not ret:
+        break
 
     sel = select_fighters(data["boxes"][fi], data["kpts"][fi], frame, ring_polygon=ring_pts)
     tracked = tracker.update(sel)
@@ -47,20 +51,24 @@ for fi in range(min(180, len(data["frames"]))):
         blue_event = scorer.classify_strike(blue_strike, blue_smooth, red_smooth, H, fi, "blue")
 
         if red_event:
-            print(f"  ⚡ Frame {fi}: RED scores {red_event.score_type.label} "
-                  f"({red_event.score_type.points}pt) | "
-                  f"vel={red_event.details['velocity_ms']}m/s "
-                  f"h={red_event.details['height_m']}m")
+            print(
+                f"  ⚡ Frame {fi}: RED scores {red_event.score_type.label} "
+                f"({red_event.score_type.points}pt) | "
+                f"vel={red_event.details['velocity_ms']}m/s "
+                f"h={red_event.details['height_m']}m"
+            )
         if blue_event:
-            print(f"  ⚡ Frame {fi}: BLUE scores {blue_event.score_type.label} "
-                  f"({blue_event.score_type.points}pt) | "
-                  f"vel={blue_event.details['velocity_ms']}m/s "
-                  f"h={blue_event.details['height_m']}m")
+            print(
+                f"  ⚡ Frame {fi}: BLUE scores {blue_event.score_type.label} "
+                f"({blue_event.score_type.points}pt) | "
+                f"vel={blue_event.details['velocity_ms']}m/s "
+                f"h={blue_event.details['height_m']}m"
+            )
 
 cap.release()
 
 sb = scorer.get_scoreboard()
-print(f"\n🏆 FINAL SCOREBOARD:")
+print("\n🏆 FINAL SCOREBOARD:")
 print(f"  RED:   {sb['red']} points")
 print(f"  BLUE:  {sb['blue']} points")
 print(f"  Total scored events: {sb['total_events']}")

@@ -9,7 +9,6 @@ from __future__ import annotations
 import logging
 from enum import Enum
 from pathlib import Path
-from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field, model_validator
@@ -137,7 +136,7 @@ class SandaRuleset(BaseModel):
     engine: EngineParams
 
     @model_validator(mode="after")
-    def warn_unimplemented_sources(self) -> "SandaRuleset":
+    def warn_unimplemented_sources(self) -> SandaRuleset:
         """Log events that are defined but not scored in v1."""
         unimplemented = [
             k

@@ -1,8 +1,11 @@
 """Test tracker on consecutive frames from mo1."""
-import cv2
-import numpy as np
+
 import json
 from pathlib import Path
+
+import cv2
+import numpy as np
+
 from kfe.scene.fighters import select_fighters
 from kfe.scene.tracker import FighterTracker
 
@@ -26,16 +29,13 @@ for fi in range(min(60, len(data["frames"]))):
     ret, frame = cap.read()
     if not ret:
         break
-    
+
     sel = select_fighters(
-        boxes=data["boxes"][fi],
-        kpts=data["kpts"][fi],
-        frame=frame,
-        ring_polygon=ring_pts
+        boxes=data["boxes"][fi], kpts=data["kpts"][fi], frame=frame, ring_polygon=ring_pts
     )
-    
+
     tracked = tracker.update(sel)
-    
+
     vis = frame.copy()
     colors = {"red": (0, 0, 255), "blue": (255, 0, 0)}
     for side, color in colors.items():
@@ -43,9 +43,16 @@ for fi in range(min(60, len(data["frames"]))):
             box = tracked[side]["box"].astype(int)
             cv2.rectangle(vis, (box[0], box[1]), (box[2], box[3]), color, 3)
             miss = tracker.miss_count_red if side == "red" else tracker.miss_count_blue
-            cv2.putText(vis, f"{side.upper()} miss={miss}", 
-                       (box[0], box[1]-10), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
-    
+            cv2.putText(
+                vis,
+                f"{side.upper()} miss={miss}",
+                (box[0], box[1] - 10),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.6,
+                color,
+                2,
+            )
+
     vis_frames.append(vis)
 
 cap.release()
@@ -53,7 +60,7 @@ cap.release()
 # Save as GIF-like sequence (first, middle, last)
 out_dir = Path("data/tracker_test")
 out_dir.mkdir(exist_ok=True)
-for idx, name in [(0, "start"), (len(vis_frames)//2, "mid"), (-1, "end")]:
+for idx, name in [(0, "start"), (len(vis_frames) // 2, "mid"), (-1, "end")]:
     cv2.imwrite(str(out_dir / f"mo1_tracker_{name}.jpg"), vis_frames[idx])
 
 print(f"✅ Saved tracker test frames to {out_dir}")

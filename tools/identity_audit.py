@@ -13,6 +13,7 @@ from typing import Any
 
 import cv2
 import numpy as np
+
 from kfe.features.geometry import body_scale
 from kfe.pose.coco import SKELETON_EDGES
 from kfe.scene.fighters import select_fighters

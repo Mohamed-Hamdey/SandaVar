@@ -1,4 +1,5 @@
 """Offline pipeline: generate candidates and bake evidence clips."""
+
 import json
 import os
 import tempfile
@@ -26,16 +27,16 @@ TRACKS_DIR = Path("data/tracks")
 TRACKS_DIR.mkdir(parents=True, exist_ok=True)
 
 # Bump this number whenever you change fighters.py or selection logic
-TRACK_VERSION = 4 
+TRACK_VERSION = 4
 
 
 def process_shot(pose_path: Path, cfg) -> list[dict]:
     shot_id = pose_path.stem
     match_id = shot_id.rsplit("_s", 1)[0]
-    
+
     vid_path = VIDEOS_DIR / f"{match_id}.mp4"
     calib_path = CALIB_DIR / f"{match_id}.json"
-    
+
     if not vid_path.exists() or not calib_path.exists():
         print(f"⏭️  Skipping {shot_id} (missing video or calib)")
         return []
@@ -67,7 +68,7 @@ def process_shot(pose_path: Path, cfg) -> list[dict]:
         print(f"🏃 Computing track for {shot_id}")
         cap = cv2.VideoCapture(str(vid_path))
         tracker = FighterTracker()
-        smoother = KeypointSmoother(dt=1/fps)
+        smoother = KeypointSmoother(dt=1 / fps)
 
         T = len(data["frames"])
         kpts_track = np.zeros((T, 2, 17, 3), dtype=np.float32)
@@ -92,16 +93,18 @@ def process_shot(pose_path: Path, cfg) -> list[dict]:
                     body_scale_track[i, side_idx] = body_scale(smoothed)
 
         cap.release()
-        
+
         # Windows-safe save: write to temp file then atomically replace
         try:
             fd, tmp_path = tempfile.mkstemp(dir=TRACKS_DIR, suffix=".npz")
             os.close(fd)
-            np.savez(tmp_path, 
-                     kpts=kpts_track, 
-                     valid=valid_track, 
-                     body_scale=body_scale_track,
-                     version=TRACK_VERSION)
+            np.savez(
+                tmp_path,
+                kpts=kpts_track,
+                valid=valid_track,
+                body_scale=body_scale_track,
+                version=TRACK_VERSION,
+            )
             os.replace(tmp_path, track_cache_path)
         except Exception as e:
             print(f"⚠️  Cache save failed for {shot_id}: {e}")
@@ -126,26 +129,32 @@ def process_shot(pose_path: Path, cfg) -> list[dict]:
         if not clip_path.exists() or clip_path.stat().st_size < 2048:
             try:
                 render_clip(
-                    vid_path, c, kpts_track, fps, clip_path,
+                    vid_path,
+                    c,
+                    kpts_track,
+                    fps,
+                    clip_path,
                     frame_offset=int(data["frames"][0]),
                 )
             except Exception as e:
                 print(f"Clip render failed for {c.cand_id}: {e}")
                 continue
 
-        out_dicts.append({
-            "cand_id": c.cand_id,
-            "shot_id": c.shot_id,
-            "match_id": c.match_id,
-            "t_peak": float(c.t_peak),
-            "t_contact": float(c.t_contact),
-            "side": c.side,
-            "limb": c.limb,
-            "technique": c.technique,
-            "zone": c.zone,
-            "clinch": bool(c.clinch),
-            "clip_path": str(clip_path),
-        })
+        out_dicts.append(
+            {
+                "cand_id": c.cand_id,
+                "shot_id": c.shot_id,
+                "match_id": c.match_id,
+                "t_peak": float(c.t_peak),
+                "t_contact": float(c.t_contact),
+                "side": c.side,
+                "limb": c.limb,
+                "technique": c.technique,
+                "zone": c.zone,
+                "clinch": bool(c.clinch),
+                "clip_path": str(clip_path),
+            }
+        )
 
     return out_dicts
 
@@ -153,21 +162,23 @@ def process_shot(pose_path: Path, cfg) -> list[dict]:
 if __name__ == "__main__":
     CLIPS_DIR.mkdir(parents=True, exist_ok=True)
     cfg = load_config(CONFIG_PATH)
-    
+
     # STRICT FILTER: Only process Test matches for Day 1 labeling
     TEST_MATCHES = {"mo1.f137", "mo3.f399", "mo8.f399"}
-    
+
     all_cands = []
     pose_files = sorted(POSES_DIR.glob("*.npz"))
-    
+
     # Filter to test matches only
     test_poses = [p for p in pose_files if p.stem.rsplit("_s", 1)[0] in TEST_MATCHES]
-    print(f"🔍 Processing {len(test_poses)} TEST shots (skipping {len(pose_files) - len(test_poses)} train/val shots)...")
-    
+    print(
+        f"🔍 Processing {len(test_poses)} TEST shots (skipping {len(pose_files) - len(test_poses)} train/val shots)..."
+    )
+
     for p in test_poses:
         all_cands.extend(process_shot(p, cfg))
-        
+
     with open(OUT_JSON, "w") as f:
         json.dump(all_cands, f, indent=2)
-        
+
     print(f"\n🎉 Done! Generated {len(all_cands)} test candidates and clips.")

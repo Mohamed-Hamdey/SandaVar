@@ -1,5 +1,6 @@
 import cv2
 import numpy as np
+
 from kfe.core.types import Candidate
 from kfe.io.clip_render import render_clip
 

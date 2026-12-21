@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import numpy as np
+
 from kfe.core.types import FighterTrack
 from kfe.events.candidates import find_candidates
 from kfe.io.config_io import load_config

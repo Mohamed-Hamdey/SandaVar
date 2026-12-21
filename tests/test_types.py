@@ -1,6 +1,7 @@
 import dataclasses
 
 import pytest
+
 from kfe.core.types import Event, idx_to_side, side_to_idx
 
 

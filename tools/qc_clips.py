@@ -1,4 +1,5 @@
 """QC contact sheets: eyeball clip correctness in seconds."""
+
 import json
 import random
 from pathlib import Path
@@ -7,6 +8,7 @@ import cv2
 import numpy as np
 
 OUT = Path("data/qc")
+
 
 def tile(clip_path: Path) -> np.ndarray:
     cap = cv2.VideoCapture(str(clip_path))
@@ -25,6 +27,7 @@ def tile(clip_path: Path) -> np.ndarray:
     while len(frames) < 3:
         frames.append(np.zeros((202, 360, 3), np.uint8))
     return np.hstack(frames)
+
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)

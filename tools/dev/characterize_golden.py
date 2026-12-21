@@ -7,6 +7,7 @@ Usage:
   python tools/dev/characterize_golden.py --out tests/regression/golden
   python tools/dev/characterize_golden.py --compare tests/regression/golden
 """
+
 from __future__ import annotations
 
 import argparse

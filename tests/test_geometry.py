@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+
 from kfe.features.geometry import (
     body_scale,
     classify_zone,
@@ -69,8 +70,7 @@ def test_zone_coords_standing() -> None:
 def test_zone_coords_leaning_opponent() -> None:
     # Opponent leaning forward 45 degrees
     opp = _make_kpts(
-        l_shoulder=(130, 150), r_shoulder=(170, 150), 
-        l_hip=(100, 200), r_hip=(100, 200)
+        l_shoulder=(130, 150), r_shoulder=(170, 150), l_hip=(100, 200), r_hip=(100, 200)
     )
     # Point exactly at opponent's shoulder
     p = np.array([150.0, 150.0])

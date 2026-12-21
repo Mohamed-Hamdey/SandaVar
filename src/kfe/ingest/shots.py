@@ -4,7 +4,7 @@ import argparse
 import csv
 from pathlib import Path
 
-from scenedetect import open_video, SceneManager
+from scenedetect import SceneManager, open_video
 from scenedetect.detectors import ContentDetector
 
 
@@ -19,13 +19,15 @@ def split_video(video_path: Path, threshold: float = 27.0) -> list[dict]:
     shots = []
     for i, (start, end) in enumerate(scene_list):
         shot_id = f"{video_path.stem}_s{i:03d}"
-        shots.append({
-            "shot_id": shot_id,
-            "source": video_path.name,
-            "start_sec": round(start.get_seconds(), 2),
-            "end_sec": round(end.get_seconds(), 2),
-            "duration_sec": round((end - start).get_seconds(), 2),
-        })
+        shots.append(
+            {
+                "shot_id": shot_id,
+                "source": video_path.name,
+                "start_sec": round(start.get_seconds(), 2),
+                "end_sec": round(end.get_seconds(), 2),
+                "duration_sec": round((end - start).get_seconds(), 2),
+            }
+        )
     return shots
 
 
@@ -48,9 +50,9 @@ def main():
     out_path = Path(args.out_csv)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=[
-            "shot_id", "source", "start_sec", "end_sec", "duration_sec"
-        ])
+        writer = csv.DictWriter(
+            f, fieldnames=["shot_id", "source", "start_sec", "end_sec", "duration_sec"]
+        )
         writer.writeheader()
         writer.writerows(all_shots)
 

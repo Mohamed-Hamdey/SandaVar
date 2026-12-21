@@ -8,8 +8,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from sandavar.core.types import Candidate
-from sandavar.pose.coco import SKELETON_EDGES
+from kfe.core.types import Candidate
+from kfe.pose.coco import SKELETON_EDGES
 
 
 def render_clip(

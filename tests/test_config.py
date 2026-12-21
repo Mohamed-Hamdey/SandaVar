@@ -4,8 +4,8 @@ from typing import Any
 import pytest
 import yaml
 from pydantic import ValidationError
-from sandavar.config import PipelineConfig
-from sandavar.io.config_io import load_config
+from kfe.config import PipelineConfig
+from kfe.io.config_io import load_config
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "configs" / "pipeline.yaml"
 

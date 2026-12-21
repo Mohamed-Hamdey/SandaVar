@@ -1,7 +1,7 @@
 import dataclasses
 
 import pytest
-from sandavar.core.types import Event, idx_to_side, side_to_idx
+from kfe.core.types import Event, idx_to_side, side_to_idx
 
 
 def test_event_is_frozen() -> None:

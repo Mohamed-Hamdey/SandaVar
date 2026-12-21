@@ -13,10 +13,10 @@ from typing import Any
 
 import cv2
 import numpy as np
-from sandavar.features.geometry import body_scale
-from sandavar.pose.coco import SKELETON_EDGES
-from sandavar.scene.fighters import select_fighters
-from sandavar.scene.tracker import FighterTracker
+from kfe.features.geometry import body_scale
+from kfe.pose.coco import SKELETON_EDGES
+from kfe.scene.fighters import select_fighters
+from kfe.scene.tracker import FighterTracker
 
 POSES = Path("data/poses")
 VIDEOS = Path("data/raw_videos")

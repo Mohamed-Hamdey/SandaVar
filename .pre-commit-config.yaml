@@ -4,11 +4,11 @@ repos:
     hooks:
       - id: ruff
         args: [--fix]
-        files: ^sandavar/(core|pose|io|config\.py)|^tests/
+        files: ^src/kfe/(core|pose|io|config\.py)|^tests/
       - id: ruff-format
-        files: ^sandavar/(core|pose|io|config\.py)|^tests/
+        files: ^src/kfe/(core|pose|io|config\.py)|^tests/
   - repo: https://github.com/RobertCraigie/pyright-python
     rev: v1.1.365
     hooks:
       - id: pyright
-        files: ^sandavar/(core|pose|io|config\.py)|^tests/
+        files: ^src/kfe/(core|pose|io|config\.py)|^tests/

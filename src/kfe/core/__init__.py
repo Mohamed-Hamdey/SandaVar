@@ -1,6 +1,6 @@
 """Core typed records and conventions."""
 
-from sandavar.core.types import (
+from kfe.core.types import (
     Candidate,
     Event,
     FeatureSpec,

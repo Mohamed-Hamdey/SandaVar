@@ -1,9 +1,9 @@
 from pathlib import Path
 
 import numpy as np
-from sandavar.core.types import FighterTrack
-from sandavar.events.candidates import find_candidates
-from sandavar.io.config_io import load_config
+from kfe.core.types import FighterTrack
+from kfe.events.candidates import find_candidates
+from kfe.io.config_io import load_config
 
 _CFG = load_config(Path(__file__).resolve().parents[1] / "configs" / "pipeline.yaml")
 

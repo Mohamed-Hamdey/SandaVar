@@ -3,10 +3,10 @@ import cv2
 import numpy as np
 import json
 from pathlib import Path
-from sandavar.scene.fighters import select_fighters
-from sandavar.scene.tracker import FighterTracker
-from sandavar.scene.smoothing import KeypointSmoother
-from sandavar.scoring.strike_detector import StrikeDetector, StrikeType
+from kfe.scene.fighters import select_fighters
+from kfe.scene.tracker import FighterTracker
+from kfe.scene.smoothing import KeypointSmoother
+from kfe.scoring.strike_detector import StrikeDetector, StrikeType
 
 pose_path = Path("E:/Desktop/SandaVar/data/poses/mo3.f399_s001.npz")
 data = np.load(pose_path)

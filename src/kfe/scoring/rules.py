@@ -3,7 +3,7 @@ import numpy as np
 from typing import Dict, List, Optional
 from enum import Enum
 from dataclasses import dataclass, field
-from sandavar.scoring.strike_detector import StrikeType
+from kfe.scoring.strike_detector import StrikeType
 
 
 class ScoreType(Enum):

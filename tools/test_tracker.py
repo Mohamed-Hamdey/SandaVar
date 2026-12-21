@@ -3,8 +3,8 @@ import cv2
 import numpy as np
 import json
 from pathlib import Path
-from sandavar.scene.fighters import select_fighters
-from sandavar.scene.tracker import FighterTracker
+from kfe.scene.fighters import select_fighters
+from kfe.scene.tracker import FighterTracker
 
 pose_path = Path("data/poses/mo1.f137_s001.npz")
 data = np.load(pose_path)

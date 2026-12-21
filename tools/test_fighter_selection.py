@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 import json
 from pathlib import Path
-from sandavar.scene.fighters import select_fighters
+from kfe.scene.fighters import select_fighters
 
 # Dynamically find the first valid pose file for mo1
 pose_dir = Path("data/poses")

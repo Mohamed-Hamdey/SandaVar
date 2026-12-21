@@ -10,7 +10,7 @@ from typing import Literal
 
 import numpy as np
 
-from sandavar.pose.coco import Coco
+from kfe.pose.coco import Coco
 
 Zone = Literal["head", "torso", "thigh", "other", "none"]
 

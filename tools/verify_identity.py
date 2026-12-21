@@ -5,8 +5,8 @@ import random
 from pathlib import Path
 import json
 
-from sandavar.scene.fighters import select_fighters
-from sandavar.scene.tracker import FighterTracker
+from kfe.scene.fighters import select_fighters
+from kfe.scene.tracker import FighterTracker
 
 
 def verify_identity(shots: list[str], frames_per_shot: int = 50, out_dir: str = "data/identity_check"):

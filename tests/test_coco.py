@@ -1,4 +1,4 @@
-from sandavar.pose.coco import LIMB_ENDPOINTS, N_KEYPOINTS, SKELETON_EDGES, Coco
+from kfe.pose.coco import LIMB_ENDPOINTS, N_KEYPOINTS, SKELETON_EDGES, Coco
 
 
 def test_indices() -> None:

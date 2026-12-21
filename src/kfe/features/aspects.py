@@ -7,7 +7,7 @@ from typing import Literal
 
 import numpy as np
 
-from sandavar.core.types import FeatureSpec, Window
+from kfe.core.types import FeatureSpec, Window
 
 # Type aliases for groups
 AspectGroup = Literal["attack", "defense", "displacement", "context"]

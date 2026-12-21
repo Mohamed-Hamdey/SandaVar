@@ -1,7 +1,7 @@
 """Download Sanda match videos for research use.
 
 Usage:
-    python -m sandavar.ingest.download --list data/video_list.csv --out data/raw_videos
+    python -m kfe.ingest.download --list data/video_list.csv --out data/raw_videos
 
 video_list.csv format (no header):
     url,match_id,notes

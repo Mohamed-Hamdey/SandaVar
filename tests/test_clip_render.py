@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
-from sandavar.core.types import Candidate
-from sandavar.io.clip_render import render_clip
+from kfe.core.types import Candidate
+from kfe.io.clip_render import render_clip
 
 
 def test_render_clip(tmp_path) -> None:

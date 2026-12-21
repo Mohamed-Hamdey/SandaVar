@@ -11,10 +11,10 @@ from __future__ import annotations
 import numpy as np
 from scipy.signal import find_peaks
 
-from sandavar.config import PipelineConfig
-from sandavar.core.types import Candidate, FighterTrack, Limb, Side, Technique
-from sandavar.features.geometry import classify_zone, torso_axis, zone_coords
-from sandavar.pose.coco import Coco
+from kfe.config import PipelineConfig
+from kfe.core.types import Candidate, FighterTrack, Limb, Side, Technique
+from kfe.features.geometry import classify_zone, torso_axis, zone_coords
+from kfe.pose.coco import Coco
 
 _KP = {
     "l_wrist": Coco.L_WRIST,

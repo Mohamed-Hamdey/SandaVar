@@ -3,11 +3,11 @@ import cv2
 import numpy as np
 import json
 from pathlib import Path
-from sandavar.scene.fighters import select_fighters
-from sandavar.scene.tracker import FighterTracker
-from sandavar.scene.smoothing import KeypointSmoother
-from sandavar.scoring.strike_detector import StrikeDetector, StrikeType
-from sandavar.scoring.rules import SandaScorer
+from kfe.scene.fighters import select_fighters
+from kfe.scene.tracker import FighterTracker
+from kfe.scene.smoothing import KeypointSmoother
+from kfe.scoring.strike_detector import StrikeDetector, StrikeType
+from kfe.scoring.rules import SandaScorer
 
 pose_path = Path("data/poses/mo3.f399_s001.npz")  # Update to actual mo3 file
 data = np.load(pose_path)

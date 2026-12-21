@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from sandavar.io.config_io import load_config
+from kfe.io.config_io import load_config
 from tools.generate_candidates import CONFIG_PATH, POSES_DIR, process_shot
 
 if __name__ == "__main__":

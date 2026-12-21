@@ -118,7 +118,7 @@ class StrikeDetector:
         
         for limb_name, tip_idx, stype in limbs:
             ext = self._limb_extension_ratio(attacker, "arm" if "arm" in limb_name else "leg")
-# In sandavar/scoring/strike_detector.py, inside the limbs loop:
+# In src/kfe/scoring/strike_detector.py, inside the limbs loop:
             vel = self._limb_tip_velocity_ms(attacker, prev_attacker, tip_idx, y_ref)
 
             # CLAMP VELOCITY TO PHYSICALLY REALISTIC LIMITS

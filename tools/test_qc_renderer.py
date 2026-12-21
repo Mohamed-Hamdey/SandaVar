@@ -2,7 +2,7 @@
 import cv2
 import numpy as np
 from pathlib import Path
-from sandavar.ui.qc_renderer import QCRRenderer
+from kfe.ui.qc_renderer import QCRRenderer
 
 pose_path = Path("data/poses/mo1.f137_s001.npz")
 data = np.load(pose_path)

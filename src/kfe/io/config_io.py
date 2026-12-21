@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from sandavar.config import PipelineConfig
+from kfe.config import PipelineConfig
 
 
 def load_config(path: str | Path) -> PipelineConfig:

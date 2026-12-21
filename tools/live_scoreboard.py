@@ -4,11 +4,11 @@ import numpy as np
 import json
 from pathlib import Path
 from ultralytics import YOLO
-from sandavar.scene.fighters import select_fighters
-from sandavar.scene.tracker import FighterTracker
-from sandavar.scene.smoothing import KeypointSmoother
-from sandavar.scoring.strike_detector import StrikeDetector
-from sandavar.scoring.rules import SandaScorer
+from kfe.scene.fighters import select_fighters
+from kfe.scene.tracker import FighterTracker
+from kfe.scene.smoothing import KeypointSmoother
+from kfe.scoring.strike_detector import StrikeDetector
+from kfe.scoring.rules import SandaScorer
 
 # COCO Skeleton connections for visualization
 SKELETON = [

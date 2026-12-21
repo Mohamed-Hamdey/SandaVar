@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 from typing import Optional, Tuple
 
-from sandavar.scene.fighters import select_fighters
-from sandavar.scene.tracker import FighterTracker
-from sandavar.scene.smoothing import KeypointSmoother
+from kfe.scene.fighters import select_fighters
+from kfe.scene.tracker import FighterTracker
+from kfe.scene.smoothing import KeypointSmoother
 
 
 class QCRRenderer:

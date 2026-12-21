@@ -6,8 +6,8 @@ import os
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
-from sandavar.config import PipelineConfig
-from sandavar.io.config_io import load_config
+from kfe.config import PipelineConfig
+from kfe.io.config_io import load_config
 from tools.generate_candidates import (
     CLIPS_DIR,
     CONFIG_PATH,

@@ -7,14 +7,14 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from sandavar.core.types import FighterTrack
-from sandavar.events.candidates import find_candidates
-from sandavar.features.geometry import body_scale
-from sandavar.io.clip_render import render_clip
-from sandavar.io.config_io import load_config
-from sandavar.scene.fighters import select_fighters
-from sandavar.scene.smoothing import KeypointSmoother
-from sandavar.scene.tracker import FighterTracker
+from kfe.core.types import FighterTrack
+from kfe.events.candidates import find_candidates
+from kfe.features.geometry import body_scale
+from kfe.io.clip_render import render_clip
+from kfe.io.config_io import load_config
+from kfe.scene.fighters import select_fighters
+from kfe.scene.smoothing import KeypointSmoother
+from kfe.scene.tracker import FighterTracker
 
 CONFIG_PATH = Path("configs/pipeline.yaml")
 POSES_DIR = Path("data/poses")

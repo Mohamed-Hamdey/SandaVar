@@ -1,13 +1,13 @@
 import numpy as np
 import pytest
-from sandavar.features.geometry import (
+from kfe.features.geometry import (
     body_scale,
     classify_zone,
     min_target_distance,
     torso_axis,
     zone_coords,
 )
-from sandavar.pose.coco import Coco
+from kfe.pose.coco import Coco
 
 
 def _make_kpts(

@@ -16,15 +16,14 @@ def test_render_clip(tmp_path) -> None:
 
     cand = Candidate(
         cand_id="test_001",
-        shot_id="test",
-        match_id="test",
-        t_peak=1.0,
-        t_contact=1.0,
+        video_id="test",
+        t=1.0,
+        frame=30,
         side="red",
-        limb="l_wrist",
-        technique="punch",
+        cls="punch_landed",
         zone="torso",
         clinch=False,
+        score=0.9,
     )
     kpts = np.zeros((60, 2, 17, 3), dtype=np.float32)
 

@@ -28,7 +28,7 @@ def render_clip(
     if not cap.isOpened():
         raise RuntimeError(f"Cannot open video {video_path}")
 
-    lc = round(candidate.t_contact * fps)  # contact frame, shot-local
+    lc = round(candidate.t * fps)  # contact frame, shot-local
     f_start = max(frame_offset, frame_offset + lc - round(pre_sec * fps))
     f_end = frame_offset + lc + round(post_sec * fps)
     f_contact_abs = frame_offset + lc
@@ -94,7 +94,7 @@ def render_clip(
         if 0 <= local < kpts_track.shape[0]:
             _draw_skeletons(frame, kpts_track[local], scale)
 
-        label = f"{candidate.side.upper()} {candidate.technique.upper()} {candidate.zone.upper()}"
+        label = f"{candidate.side.upper()} {candidate.cls.upper()} {candidate.zone.upper()}"
         cv2.putText(frame, label, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
 
         if abs(f_idx - f_contact_abs) <= 1:

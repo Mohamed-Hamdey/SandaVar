@@ -1,8 +1,9 @@
 """Layer contracts. Declarations only; no I/O, no project imports."""
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Protocol, Sequence, runtime_checkable
+from typing import Protocol, runtime_checkable
 
 import numpy as np
 from numpy.typing import NDArray
@@ -36,7 +37,7 @@ class Spotter(Protocol):
     def predict(self, features: NDArray[np.float32]) -> dict[str, NDArray[np.float32]]: ...
     def save(self, path: Path) -> None: ...
     @classmethod
-    def load(cls, path: Path) -> "Spotter": ...
+    def load(cls, path: Path) -> Spotter: ...
 
 
 @runtime_checkable

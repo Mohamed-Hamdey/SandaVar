@@ -1,0 +1,20 @@
+{
+  "n_matches": 3,
+  "scores_by_match": {
+    "mo1.f137": {
+      "red": 3,
+      "blue": 13
+    },
+    "mo3.f399": {
+      "red": 6,
+      "blue": 5
+    },
+    "mo8.f399": {
+      "red": 14,
+      "blue": 7
+    }
+  },
+  "total_red": 23,
+  "total_blue": 25,
+  "zone_prediction": "biomechanical_heuristic_85.5%_accuracy"
+}

@@ -1,27 +1,21 @@
-"""Core typed records and conventions."""
-
+﻿"""Core package. Exports the fundamental data contracts."""
 from kfe.core.types import (
-    Candidate,
+    Track,
     Event,
-    FeatureSpec,
-    FighterTrack,
-    PoseShot,
-    RingGeometry,
-    ScoreDelta,
-    Window,
-    idx_to_side,
-    side_to_idx,
+    Candidate,
+    Side,
+    Zone,
+    ActorRole,
+    CANONICAL_FPS,
+    TRACK_SCHEMA,
+    LABEL_SCHEMA,
+    MANIFEST_SCHEMA,
 )
+from kfe.core.ontology import Ontology, OntologyError, load as load_ontology
 
 __all__ = [
-    "Candidate",
-    "Event",
-    "FeatureSpec",
-    "FighterTrack",
-    "PoseShot",
-    "RingGeometry",
-    "ScoreDelta",
-    "Window",
-    "idx_to_side",
-    "side_to_idx",
+    "Track", "Event", "Candidate",
+    "Side", "Zone", "ActorRole",
+    "CANONICAL_FPS", "TRACK_SCHEMA", "LABEL_SCHEMA", "MANIFEST_SCHEMA",
+    "Ontology", "OntologyError", "load_ontology",
 ]

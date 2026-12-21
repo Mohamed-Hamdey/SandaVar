@@ -31,7 +31,7 @@ SKELETON = [
 
 def draw_scoreboard(frame, red_pts, blue_pts):
     """Draw persistent scoreboard overlay at the top of the frame."""
-    h, w = frame.shape[:2]
+    _h, w = frame.shape[:2]
     overlay = frame.copy()
     cv2.rectangle(overlay, (0, 0), (w, 80), (0, 0, 0), -1)
     cv2.addWeighted(overlay, 0.7, frame, 0.3, 0, frame)
@@ -65,11 +65,10 @@ def draw_fighter(vis, fighter_data, color):
 
     # Draw Skeleton
     for a, b in SKELETON:
-        if a < len(kpts) and b < len(kpts):
-            if kpts[a, 2] > 0.3 and kpts[b, 2] > 0.3:
-                pt_a = tuple(kpts[a, :2].astype(int))
-                pt_b = tuple(kpts[b, :2].astype(int))
-                cv2.line(vis, pt_a, pt_b, color, 2)
+        if a < len(kpts) and b < len(kpts) and kpts[a, 2] > 0.3 and kpts[b, 2] > 0.3:
+            pt_a = tuple(kpts[a, :2].astype(int))
+            pt_b = tuple(kpts[b, :2].astype(int))
+            cv2.line(vis, pt_a, pt_b, color, 2)
 
     # Draw Keypoints
     for kp in kpts:

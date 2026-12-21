@@ -96,7 +96,7 @@ def main():
     )
 
     # 3. Compute Homography
-    H, status = cv2.findHomography(pts_src, pts_dst)
+    H, _status = cv2.findHomography(pts_src, pts_dst)
     if H is None:
         print("❌ Failed to compute homography matrix")
         return

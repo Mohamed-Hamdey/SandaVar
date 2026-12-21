@@ -67,10 +67,7 @@ class StrikeDetector:
 
     def _limb_extension_ratio(self, kpts: np.ndarray, limb_type: str) -> float:
         """0=fully bent, 1=fully straight."""
-        if limb_type == "arm":
-            indices = [(5, 7, 9), (6, 8, 10)]
-        else:
-            indices = [(11, 13, 15), (12, 14, 16)]
+        indices = [(5, 7, 9), (6, 8, 10)] if limb_type == "arm" else [(11, 13, 15), (12, 14, 16)]
 
         best_ratio = 0.0
         for s, e, w in indices:
@@ -116,7 +113,6 @@ class StrikeDetector:
             self.prev_kpts[fighter_id] = attacker.copy()
             return {"strike_type": StrikeType.NONE}
 
-        result = {"strike_type": StrikeType.NONE}
         y_ref = (
             float(np.mean(attacker[:, 1][attacker[:, 2] > 0.3]))
             if np.any(attacker[:, 2] > 0.3)

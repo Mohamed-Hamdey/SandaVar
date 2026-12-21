@@ -7,7 +7,7 @@ field raises a ValidationError at load time.
 from __future__ import annotations
 
 import logging
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 
 import yaml
@@ -19,13 +19,13 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Enums
 # ---------------------------------------------------------------------------
-class EventSource(str, Enum):
+class EventSource(StrEnum):
     VISION = "vision"
     VISION_EXPERIMENTAL = "vision_experimental"
     OPERATOR = "operator"
 
 
-class FighterColor(str, Enum):
+class FighterColor(StrEnum):
     RED = "red"
     BLUE = "blue"
 

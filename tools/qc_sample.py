@@ -12,7 +12,7 @@ for r in rows:
     by_source.setdefault(r["source"], []).append(r)
 
 sample = []
-for src, shots in sorted(by_source.items()):
+for _src, shots in sorted(by_source.items()):
     n = min(5, len(shots))
     sample.extend(random.sample(shots, n))
 

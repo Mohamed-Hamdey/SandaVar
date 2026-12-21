@@ -121,7 +121,7 @@ class FighterTracker:
         matched_prev = set()
         matched_curr = set()
 
-        for r, c in zip(row_ind, col_ind):
+        for r, c in zip(row_ind, col_ind, strict=False):
             if cost[r, c] < 1.5:  # Threshold for valid match
                 label = prev_labels[r]
                 result[label] = curr_fighters[c]

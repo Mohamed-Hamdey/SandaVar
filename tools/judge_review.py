@@ -26,7 +26,7 @@ def review_shot(shot_id: str, pose_path: str, video_path: str, calib_path: str, 
         labels = ["PRE", "STRIKE", "POST"]
         context_frames = []
 
-        for offset, label in zip(key_offsets, labels):
+        for offset, label in zip(key_offsets, labels, strict=False):
             fi = frame_idx + offset
             if 0 <= fi < len(data["frames"]):
                 cap.set(cv2.CAP_PROP_POS_FRAMES, data["frames"][fi])

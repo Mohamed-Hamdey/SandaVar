@@ -98,7 +98,7 @@ class QCRRenderer:
                         )
 
             # Draw keypoints (green = smoothed)
-            for i, kp in enumerate(smooth_kpts):
+            for _i, kp in enumerate(smooth_kpts):
                 if kp[2] > 0.3:
                     cv2.circle(vis, tuple(kp[:2].astype(int)), 3, (0, 255, 0), -1)
 

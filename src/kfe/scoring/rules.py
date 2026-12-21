@@ -124,7 +124,7 @@ class SandaScorer:
             return 0.0
 
         # Convert to meters using LOCAL SCALE at fighter's Y position
-        m_per_px = self._get_local_scale_at_y(H, mean_ankle_y_px)
+        self._get_local_scale_at_y(H, mean_ankle_y_px)
         height_m = (tip_ground_px / body_height_px) * ref_height_m
 
         h = max(0.0, min(height_m, 2.2))

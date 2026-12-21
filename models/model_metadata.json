@@ -1,0 +1,22 @@
+{
+  "n_train": 5588,
+  "n_test": 1397,
+  "n_pos": 108,
+  "n_neg": 6877,
+  "auc": 0.8424132231404959,
+  "threshold": 0.1530843449436577,
+  "features": [
+    "wrist_ext",
+    "elbow_ext",
+    "ankle_ext",
+    "knee_ext",
+    "torso_rot_vel",
+    "hip_rot_vel",
+    "dist_to_opp",
+    "lean_angle",
+    "vert_vel",
+    "horiz_vel",
+    "arm_angle",
+    "leg_angle"
+  ]
+}

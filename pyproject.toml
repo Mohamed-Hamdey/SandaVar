@@ -25,6 +25,7 @@ dev = [
     "hypothesis>=6.100",
     "pytest-benchmark>=4.0",
     "pre-commit>=3.7",
+    "import-linter>=2.0",
 ]
 
 [build-system]
@@ -44,7 +45,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RUF"]
 ignore = ["E501", "SIM102", "SIM115", "B007", "RUF003"]
 
 [tool.pyright]
-include = ["src/kfe/core", "sandavar/pose", "sandavar/io", "sandavar/config.py", "tests"]
+include = ["src/kfe/core", "src/kfe/pose", "src/kfe/io", "src/kfe/config.py", "tests"]
 pythonVersion = "3.11"
 typeCheckingMode = "standard"
 reportMissingTypeStubs = "none"
@@ -52,3 +53,37 @@ reportMissingTypeStubs = "none"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+[tool.importlinter]
+root_package = "kfe"
+include_external_packages = false
+
+[[tool.importlinter.contracts]]
+name = "KungfuEyes layering (legacy state; evolves to Plan B §7)"
+type = "layers"
+layers = [
+    "kfe.ui | kfe.report",
+    "kfe.scoring | kfe.events",
+    "kfe.scene | kfe.features | kfe.rules",
+    "kfe.ingest | kfe.io | kfe.pose",
+    "kfe.core",
+]
+ignored_imports = [
+    "kfe.io.clip_render -> kfe.pose.coco",
+]
+
+[[tool.importlinter.contracts]]
+name = "core imports nothing from the project"
+type = "forbidden"
+source_modules = ["kfe.core"]
+forbidden_modules = [
+    "kfe.scene",
+    "kfe.features",
+    "kfe.events",
+    "kfe.scoring",
+    "kfe.ui",
+    "kfe.report",
+    "kfe.rules",
+    "kfe.ingest",
+    "kfe.io",
+    "kfe.pose",
+]

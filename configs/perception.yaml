@@ -1,0 +1,6 @@
+# Perception configuration (S1.2)
+pose_backend: "yolo26n-pose"
+imgsz: 640
+conf_threshold: 0.5
+nms_threshold: 0.7
+canonical_fps: 30.0

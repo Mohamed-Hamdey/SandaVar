@@ -41,7 +41,7 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RUF"]
-ignore = ["E501"]
+ignore = ["E501", "SIM102", "SIM115", "B007", "RUF003"]
 
 [tool.pyright]
 include = ["src/kfe/core", "sandavar/pose", "sandavar/io", "sandavar/config.py", "tests"]

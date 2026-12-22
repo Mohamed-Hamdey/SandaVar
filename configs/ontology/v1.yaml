@@ -3,15 +3,15 @@ sides: [red, blue]
 zones: [head, torso, thigh, other]
 
 instant_events:
-  punch_landed:  {actor: attacker, attrs: [zone], key: "1"}
-  punch_blocked: {actor: attacker, attrs: [],     key: "2"}
-  punch_missed:  {actor: attacker, attrs: [],     key: "3"}
-  kick_landed:   {actor: attacker, attrs: [zone], key: "4"}
-  kick_blocked:  {actor: attacker, attrs: [],     key: "5"}
-  kick_missed:   {actor: attacker, attrs: [],     key: "6"}
-  takedown:      {actor: taker,    attrs: [],     key: "T"}
-  fall:          {actor: faller,  attrs: [],     key: "F"}
-  ring_out:      {actor: leaver,  attrs: [],     key: "O"}
+  punch_landed:  {actor: attacker, attrs: [zone], key: "1", mirror_keys: {red: "Q", blue: "U"}}
+  punch_blocked: {actor: attacker, attrs: [],     key: "2", mirror_keys: {red: "W", blue: "I"}}
+  punch_missed:  {actor: attacker, attrs: [],     key: "3", mirror_keys: {red: "E", blue: "O"}}
+  kick_landed:   {actor: attacker, attrs: [zone], key: "4", mirror_keys: {red: "A", blue: "J"}}
+  kick_blocked:  {actor: attacker, attrs: [],     key: "5", mirror_keys: {red: "S", blue: "K"}}
+  kick_missed:   {actor: attacker, attrs: [],     key: "6", mirror_keys: {red: "D", blue: "L"}}
+  takedown:      {actor: taker,    attrs: [],     key: "T", mirror_keys: {red: "Z", blue: "M"}}
+  fall:          {actor: faller,  attrs: [],     key: "F", mirror_keys: {red: "X", blue: ","}}
+  ring_out:      {actor: leaver,  attrs: [],     key: "O", mirror_keys: {red: "C", blue: "."}}
 
 segment_events:
   clinch:       {actor: none, key: "C"}

@@ -1,6 +1,6 @@
 """Pydantic v2 schema for SandaVar IWUF Sanda Adult Ruleset.
 
-Mirrors rulesets/sanda_adult.yaml exactly. Any null or missing required
+Mirrors configs/ruleset/sanda_adult.yaml exactly. Any null or missing required
 field raises a ValidationError at load time.
 """
 

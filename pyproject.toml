@@ -39,13 +39,15 @@ packages = ["src/kfe"]
 line-length = 100
 target-version = "py311"
 src = ["src", "tests"]
+extend-exclude = ["legacy", ".qodo", "notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RUF"]
 ignore = ["E501", "SIM102", "SIM115", "B007", "RUF003"]
 
 [tool.pyright]
-include = ["src/kfe/core", "src/kfe/pose", "src/kfe/io", "src/kfe/config.py", "tests"]
+include = ["src/kfe/core", "src/kfe/pose", "src/kfe/io", "src/kfe/rules", "src/kfe/config.py", "tests"]
+exclude = ["legacy", "**/__pycache__", ".qodo"]
 pythonVersion = "3.11"
 typeCheckingMode = "standard"
 reportMissingTypeStubs = "none"
@@ -53,18 +55,20 @@ reportMissingTypeStubs = "none"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+norecursedirs = ["legacy", "*.egg", ".*", "build", "dist", "node_modules", "venv", "__pycache__"]
+
 [tool.importlinter]
 root_package = "kfe"
 include_external_packages = false
 
 [[tool.importlinter.contracts]]
-name = "KungfuEyes layering (legacy state; evolves to Plan B §7)"
+name = "KungfuEyes layering (R0 triage state; target Plan C section 8)"
 type = "layers"
 layers = [
-    "kfe.ui | kfe.report",
-    "kfe.scoring | kfe.events",
+    "kfe.ui",
+    "kfe.events",
     "kfe.scene | kfe.features | kfe.rules",
-    "kfe.ingest | kfe.io | kfe.pose",
+    "kfe.ingest | kfe.io | kfe.pose | kfe.data",
     "kfe.core",
 ]
 ignored_imports = [
@@ -79,11 +83,10 @@ forbidden_modules = [
     "kfe.scene",
     "kfe.features",
     "kfe.events",
-    "kfe.scoring",
     "kfe.ui",
-    "kfe.report",
     "kfe.rules",
     "kfe.ingest",
     "kfe.io",
     "kfe.pose",
+    "kfe.data",
 ]

@@ -1,8 +1,23 @@
-﻿model:
+# KungfuEyes pipeline config -- SINGLE config (Plan C sec.8).
+#
+# R0 ANNOTATION. Values below are inherited from v1 and were set by eye.
+# Per Plan C sec.8, "no threshold without a label-backed number": every block
+# marked UNVALIDATED must be re-derived in R6 against full-video labels, and the
+# change must cite the validation result in its commit. Nothing here is evidence.
+#
+# The `model` block is PROVENANCE, not a tuning knob. See R1.
+
+# PROVENANCE -- verify empirically in R1 before trusting.
+# In S1.3 all 491 data/poses/*.npz were stamped pose_backend="yolo26n-pose".
+# This block says yolo26m-pose.pt. The stored field is therefore probably wrong.
+# Keypoint VALUES were not altered, only cast float64 -> float32, so a single-shot
+# re-extraction can identify the true backend by comparison.
+model:
   name: yolo26m-pose.pt
   imgsz: 640
   half: true
 
+# UNVALIDATED (R4 perception v2)
 smoothing:
   min_cutoff: 1.0
   beta: 0.05
@@ -10,6 +25,9 @@ smoothing:
   kp_conf_min: 0.3
   gap_fill_sec: 0.2
 
+# UNVALIDATED (R6a) -- body-relative u/v, NOT absolute pixel Y.
+# Review against src/kfe/features/geometry.py before reuse. The S5 heuristic
+# replaced this with an absolute-Y comparison; that was a regression.
 zones:
   head_u_min: 1.05
   head_u_max: 1.9
@@ -19,11 +37,15 @@ zones:
   torso_v_max: 0.7
   thigh_v_max: 0.6
 
+# UNVALIDATED (R6a)
 closing:
   h_min: 3.0
   p_min: 1.5
   distance_sec: 0.25
 
+# UNVALIDATED (R6a). NOTE: gates.cooldown_sec (0.5) disagrees with the
+# top-level cooldown_sec (0.4) and with ruleset engine.cooldown_seconds (0.4).
+# Resolve scope in R6; do not silently pick one.
 gates:
   extension_min: 0.60
   proximity_max: 0.60
@@ -35,17 +57,23 @@ gates:
   contact_post_sec: 0.25
   cooldown_sec: 0.5
 
+# UNVALIDATED (R6a). ruleset no_score_when includes strike_during_clinch.
 clinch:
   hip_dist_max_l: 0.9
   min_dur_sec: 0.5
   wrist_torso_dist_l: 0.3
 
+# UNVALIDATED (R6c). min_dur_sec 0.1 is ~3 frames at 30 fps -- far too short to
+# distinguish a ring-out from a step. The S6 detectors ignored this block entirely
+# and hardcoded 15 then 30 frames, resetting the counter on trigger, which produced
+# 18 detections from one continuous exit in mo1.f137_s021.
 ringout:
   margin_m: 0.05
   min_dur_sec: 0.1
   ankle_speed_max_l: 1.0
   simult_sec: 0.3
 
+# UNVALIDATED (R6b)
 falls:
   baseline_sec: 3.0
   drop_l: 0.6
@@ -55,8 +83,11 @@ falls:
   standing_tol_l: 0.25
   both_fall_sec: 1.0
 
+# UNVALIDATED (R6a)
 window:
   pre_sec: 0.3
   post_sec: 0.3
 
+# Matches configs/ruleset/sanda_adult.yaml engine.cooldown_seconds.
+# Marked [engineering] there: tune on validation data, not by eye.
 cooldown_sec: 0.4

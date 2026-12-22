@@ -15,6 +15,7 @@ dependencies = [
     "lightgbm>=4.3",
     "scikit-learn>=1.4",
     "ultralytics>=8.1",
+    "typer>=0.12",
 ]
 
 [project.optional-dependencies]
@@ -27,6 +28,9 @@ dev = [
     "pre-commit>=3.7",
     "import-linter>=2.0",
 ]
+
+[project.scripts]
+kfe = "kfe.app.cli:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -65,10 +69,12 @@ include_external_packages = false
 name = "KungfuEyes layering (R0 triage state; target Plan C section 8)"
 type = "layers"
 layers = [
+    "kfe.app",
     "kfe.ui",
     "kfe.events",
     "kfe.scene | kfe.features | kfe.rules",
-    "kfe.ingest | kfe.io | kfe.pose | kfe.data",
+    "kfe.perception",
+    "kfe.ingest | kfe.io | kfe.pose | kfe.data | kfe.media",
     "kfe.core",
 ]
 ignored_imports = [

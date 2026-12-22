@@ -1,0 +1,1 @@
+"""Media foundation: ffprobe, proxies, time base (Plan C sec.6.1)."""

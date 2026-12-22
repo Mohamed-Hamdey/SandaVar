@@ -1,4 +1,4 @@
-# KungfuEyes pipeline config -- SINGLE config (Plan C sec.8).
+﻿# KungfuEyes pipeline config -- SINGLE config (Plan C sec.8).
 #
 # R0 ANNOTATION. Values below are inherited from v1 and were set by eye.
 # Per Plan C sec.8, "no threshold without a label-backed number": every block
@@ -13,9 +13,11 @@
 # Keypoint VALUES were not altered, only cast float64 -> float32, so a single-shot
 # re-extraction can identify the true backend by comparison.
 model:
-  name: yolo26m-pose.pt
+  name: yolo26n-pose.pt
   imgsz: 640
   half: true
+# NOTE: Updated 2026-12-23. Verified against cache: data extracted with yolo26n, not m.
+# See docs/results/R1.2.md for verification details.
 
 # UNVALIDATED (R4 perception v2)
 smoothing:

@@ -276,3 +276,22 @@ not run. Do not quote red 60 / blue 61 as a result.
 5 of 10 matches labelled, 674 events, 56.74 of 95.05 minutes. Remaining:
 mo6, mo7, mo8, mo9, mo10 = 38.31 min, ~4 hours at the observed pace.
 Gate: ruff 0, import-linter 2/2 (39 files, 21 deps), pytest 89 passed.
+
+
+## Resolved: outcome-ratio variation is fight-driven, not drift
+
+At 6 matches (766 events) I flagged a possible annotation drift because blocked
+share fell across three annotation batches. Withdrawn.
+
+Per-match blocked share: mo1 41.2, mo2 27.6, mo3 19.1, mo4 28.0, mo5 14.8,
+mo6 16.9. Two reversals - not monotonic. The apparent trend was an artifact of
+batch grouping. mo4 (batch 2) exceeds mo3 (batch 1).
+
+The annotator reviewed mo6 in full at 0.5x speed and confirmed the ratios are
+real: the opponent was weak. mo6 kick_landed:kick_blocked = 5.40 is genuine.
+No re-annotation required.
+
+Consequence for evaluation: match profiles differ sharply (mo1 41.2% blocked,
+0 takedowns, 12 ring-outs; mo6 16.9% blocked, 6 takedowns). Report PER-MATCH
+metrics, not pooled only, and design splits that spread profiles rather than
+concentrating them.

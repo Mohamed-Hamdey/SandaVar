@@ -1,8 +1,11 @@
 """IWUF value assertions (Plan C sec.9 step 4).
 
 These read the REAL configs/ruleset/sanda_adult.yaml. Edit a point value there
-and this file fails. That is the intent: the previous engine was "verified" by a
-test written to match its own hardcoded constants.
+and this file fails.
+
+ACTOR CONVENTION (settled R2, verified against labelled frames):
+for fall / takedown / ring_out, Event.side is the fighter who went DOWN or LEFT,
+and the points are credited to the OPPONENT.
 """
 
 from __future__ import annotations
@@ -40,7 +43,7 @@ def _ev(
         end_frame=None,
         source="manual",
         annotator="tester",
-        session="r0",
+        session="r2",
         ontology_version=1,
         ontology_hash="test",
         deleted=deleted,
@@ -53,6 +56,7 @@ def test_ruleset_yaml_iwuf_values() -> None:
     assert (s.punch_head, s.punch_body) == (1, 1)
     assert (s.kick_head, s.kick_body, s.kick_thigh) == (2, 2, 1)
     assert s.takedown == 2
+    assert s.both_fall_later_faller == 1
     assert s.ring_out == 2
     assert rs.cumulative_scoring is True
     assert rs.legal_zones.punch == ["head", "torso"]
@@ -91,7 +95,6 @@ def test_landed_strike_values(engine: RulesEngine, cls: str, zone: Zone, expecte
         ("punch_missed", "head"),
         ("kick_blocked", "torso"),
         ("kick_missed", "thigh"),
-        ("fall", None),
         ("clinch", None),
         ("round_active", None),
         ("both_fall_later_faller", None),
@@ -105,11 +108,20 @@ def test_no_score(engine: RulesEngine, cls: str, zone: Zone | None) -> None:
     assert engine.score_event(_ev(cls, zone=zone)) is None
 
 
-def test_takedown_credits_taker(engine: RulesEngine) -> None:
-    delta = engine.score_event(_ev("takedown", side="blue"))
+def test_fall_credits_standing_opponent(engine: RulesEngine) -> None:
+    """side is the FALLER; 2 points to the opponent who stayed up."""
+    delta = engine.score_event(_ev("fall", side="blue"))
+    assert delta is not None
+    assert delta.side == "red"
+    assert delta.points == 2
+
+
+def test_takedown_credits_later_faller(engine: RulesEngine) -> None:
+    """side is the FIRST faller; 1 point to the opponent who fell later."""
+    delta = engine.score_event(_ev("takedown", side="red"))
     assert delta is not None
     assert delta.side == "blue"
-    assert delta.points == 2
+    assert delta.points == 1
 
 
 @pytest.mark.parametrize(("leaver", "credited"), [("red", "blue"), ("blue", "red")])
@@ -120,12 +132,17 @@ def test_ring_out_credits_opponent(engine: RulesEngine, leaver: Side, credited: 
     assert delta.points == 2
 
 
-def test_fall_awards_nothing(engine: RulesEngine) -> None:
-    assert engine.score_event(_ev("fall", side="red")) is None
-    assert engine.score_events([_ev("fall", side="red"), _ev("fall", side="blue")]) == {
-        "red": 0,
-        "blue": 0,
-    }
+@pytest.mark.parametrize(
+    ("cls", "points"), [("fall", 2), ("takedown", 1), ("ring_out", 2)]
+)
+@pytest.mark.parametrize(("side", "credited"), [("red", "blue"), ("blue", "red")])
+def test_physics_direction_is_always_opponent(
+    engine: RulesEngine, cls: str, points: int, side: Side, credited: Side
+) -> None:
+    delta = engine.score_event(_ev(cls, side=side))
+    assert delta is not None
+    assert delta.side == credited
+    assert delta.points == points
 
 
 def test_landed_without_zone_is_not_guessed(engine: RulesEngine) -> None:
@@ -133,7 +150,7 @@ def test_landed_without_zone_is_not_guessed(engine: RulesEngine) -> None:
 
 
 def test_without_side_is_not_attributed(engine: RulesEngine) -> None:
-    assert engine.score_event(_ev("takedown", side=None)) is None
+    assert engine.score_event(_ev("fall", side=None)) is None
 
 
 def test_deleted_label_does_not_score(engine: RulesEngine) -> None:
@@ -141,10 +158,11 @@ def test_deleted_label_does_not_score(engine: RulesEngine) -> None:
 
 
 def test_cumulative_scoring_sums_effect_types(engine: RulesEngine) -> None:
-    """One attack: kick to torso (2) plus takedown (2). No cross-class dedup."""
+    """One attack: red kicks blue's torso (2 to red), then throws blue while
+    staying standing -> fall(side=blue) -> 2 to red. No cross-class dedup."""
     events = [
         _ev("kick_landed", side="red", zone="torso", t=10.0),
-        _ev("takedown", side="red", t=10.0),
+        _ev("fall", side="blue", t=10.0),
     ]
     assert engine.score_events(events) == {"red": 4, "blue": 0}
     assert len(engine.score_deltas(events)) == 2

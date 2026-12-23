@@ -177,3 +177,102 @@ pilot already showed that person-index-0 features cannot separate the classes.
 | Audits | `data/media/probe.{csv,md}`, `data/perception/{pose_audit,alignment}.csv` |
 | Binary diagnostic | `sanda_binary_action_detector_v1.pkl` (2 features; not a product) |
 | Legacy seeds | `legacy/data/candidates.json` (175 old judgments, suggestions only) |
+
+---
+
+# R2 ADDENDUM - Actor convention settled
+
+## What was wrong
+
+`configs/ontology/v1.yaml` declared `takedown: actor: taker`. The annotator
+actually used it for the both-down case with `side` = the FIRST faller. `fall`
+was declared `actor: faller` and used for the 2-point throw, again with `side`
+= the faller. The engine read the ruleset keys literally and therefore awarded
+points to the wrong fighter.
+
+## The convention (verified, not assumed)
+
+For all three physics classes, `side` records the fighter who went DOWN or LEFT.
+Points go to the OPPONENT.
+
+| annotation cls | side records | ruleset key | pts | credited |
+| --- | --- | --- | --- | --- |
+| fall | the faller | takedown | 2 | opponent |
+| takedown | the FIRST faller | both_fall_later_faller | 1 | opponent |
+| ring_out | the leaver | ring_out | 2 | opponent |
+
+Strikes: `side` = attacker, credited to `side`. Unchanged.
+
+Evidence: four contact sheets at F-15/F/F+15/F+30 reviewed by the annotator,
+who confirmed every direction was inverted from the engine's assumption.
+Corroborated by `takedown/fall within 1s: 0` - the two classes are mutually
+exclusive outcomes, so they never co-occur. Under the file's declared semantics
+with the macro active, ~17 pairs would exist.
+
+## Decision: fix the engine, not the labels
+
+The 674 labels are **byte-identical**. They record what the human observed.
+Flipping `side` would have destroyed that observation and made the mapping
+unauditable. The annotation vocabulary is what was seen; the ruleset vocabulary
+is what scores; the bridge lives in the engine, explicit and tested.
+
+## Measured after the fix
+
+| match | fall | takedown | ring_out |
+| --- | --- | --- | --- |
+| mo1.f137 | 16 | 0 | 24 |
+| mo2.f398 | 12 | 1 | 4 |
+| mo3.f399 | 22 | 8 | 14 |
+| mo4.f399 | 6 | 6 | 0 |
+| mo5.f399 | 2 | 2 | 4 |
+| total | 58 | 17 | 46 |
+
+121 points, red 60 / blue 61.
+
+**These are not fight scores.** All 121 come from the 69 physics events. The
+605 strikes contribute ZERO because every label has `zone: null`. Pass 2 has
+not run. Do not quote red 60 / blue 61 as a result.
+
+## Changes
+
+- `src/kfe/rules/scoring.py`: explicit actor mapping, docstring states the
+  convention. `both_fall_later_faller` now scored (was excluded in R0).
+- `tests/test_rules_engine.py`: rewritten. 89 tests pass. Three R0 assertions
+  encoded the wrong assumption and were corrected, not suppressed.
+- `configs/ontology/v1.yaml`: actor doc corrected, dead `macros` removed (it
+  would have emitted both labels on the SAME side), `zone_keys` moved off
+  Q/W/E to H/T/G/N, segment keys moved off C/A to B/V, stale `reserved_keys`
+  cleaned. **Mirror keys untouched** - mo6-mo10 workflow is unchanged.
+- `tools/dev/verify_backend.py` quarantined to `legacy/tools/dev/` (Plan C
+  sec.8 forbids scripts outside the package; this was my violation).
+
+## Retractions
+
+1. I proposed flipping `side` during migration. Withdrawn - it would have
+   destroyed the recorded observation.
+2. I reported contact sheet 2 as "standing" when the answer was "ground", and
+   declared "matches your convention perfectly" on that misreading. False
+   confirmation.
+3. I flagged the fall/takedown count asymmetry (mo1: 8/0, mo4: 3/6) as
+   labelling inconsistency. It was a naming mismatch. The labelling was
+   consistent throughout.
+4. In R0 I excluded `both_fall_later_faller` claiming the YAML comment read
+   backwards against Art. 21.2.3. Two independent sources agree with the YAML.
+   My suspicion was unfounded.
+
+## Still open (unchanged, none block annotation)
+
+- 79 of 674 labels sit in shots with no pose file. Flag `exclude_from_dataset`,
+  do not delete. Some may be replay duplicates - the mo1 frame 8079 ring_out
+  appears twice at the identical frame.
+- Zone pass: 605 strikes unscored until zones are assigned.
+- 6 near-duplicate punches 0.16-0.36s apart. Plausible combinations; review.
+- mo9 schema divergence and 284-frame gap (open items 1-2 above).
+- +1 frame convention measured, not normalised.
+- Decode frame counts not yet measured.
+
+## State
+
+5 of 10 matches labelled, 674 events, 56.74 of 95.05 minutes. Remaining:
+mo6, mo7, mo8, mo9, mo10 = 38.31 min, ~4 hours at the observed pace.
+Gate: ruff 0, import-linter 2/2 (39 files, 21 deps), pytest 89 passed.

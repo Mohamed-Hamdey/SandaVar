@@ -1,24 +1,28 @@
 """IWUF Sanda scoring engine.
 
-Every point value comes from configs/ruleset/sanda_adult.yaml, loaded and
-validated by kfe.rules.schema.load_ruleset. No point value is hardcoded here.
+Every point value comes from configs/ruleset/sanda_adult.yaml via
+kfe.rules.schema.load_ruleset. No point value is hardcoded here.
 
-Actor convention (Plan C sec.5.3): Event.side is the actor of the label.
-  takedown -> side is the TAKER   -> credited to side
-  ring_out -> side is the LEAVER  -> credited to the OTHER fighter
-  fall     -> side is the FALLER  -> 0 points (IWUF has no negative fall points)
+ACTOR CONVENTION (settled R2, verified against labelled frames):
+The annotation vocabulary records WHAT THE ANNOTATOR SAW. For the three
+physics classes, `side` is the fighter who went DOWN or LEFT, and the points
+go to the OPPONENT. This matches configs/ontology/v1.yaml actor fields.
 
-Zone bridge: the ontology uses "torso"; the ruleset scoring keys use "body".
-Legality is checked against ruleset.legal_zones (ontology names), then the
-scoring key is built through _ZONE_TO_KEY.
+  cls 'fall'      side = faller        -> ruleset takedown,               2 to opponent
+                  (opponent stayed standing; Art. 21.1.2)
+  cls 'takedown'  side = FIRST faller  -> ruleset both_fall_later_faller, 1 to opponent
+                  (both down sequentially; the later faller scores; Art. 21.2.3)
+  cls 'ring_out'  side = leaver        -> ruleset ring_out,               2 to opponent
 
-De-duplication is NOT performed here. Plan C sec.7.1 places it in the detector
-layer. cumulative_scoring: true means one attack may score several effect
-types, so the engine sums every delta it is given.
+Strikes use `side` = attacker and credit `side`.
 
-Not scored in R0 (ambiguous beneficiary or operator-only):
-  both_fall_later_faller, proactive_fall_*, appointed_attack_failure,
-  forcible_count, warning, admonition.
+Zone bridge: ontology uses "torso"; ruleset scoring keys use "body".
+De-duplication is NOT done here (Plan C sec.7.1 places it in the detector).
+cumulative_scoring: true, so every delta is summed.
+
+Not scored: simultaneous mutual fall (no_score_when), proactive_fall_*,
+and the operator-only classes (warning, admonition, forcible_count,
+appointed_attack_failure).
 """
 
 from __future__ import annotations
@@ -39,8 +43,6 @@ _STRIKE_KIND = {"punch_landed": "punch", "kick_landed": "kick"}
 
 @dataclass(frozen=True, slots=True)
 class ScoreDelta:
-    """One award of points, traceable to the event that produced it."""
-
     side: Side
     points: int
     reason: str
@@ -61,20 +63,29 @@ class RulesEngine:
     ) -> None:
         if ruleset is not None and path is not None:
             raise ValueError("pass ruleset or path, not both")
-        self.ruleset = (
-            ruleset if ruleset is not None else load_ruleset(path or DEFAULT_RULESET_PATH)
-        )
+        self.ruleset = ruleset if ruleset is not None else load_ruleset(path or DEFAULT_RULESET_PATH)
 
     def score_event(self, event: Event) -> ScoreDelta | None:
-        """Return the points this event awards, or None if it awards none."""
         if event.deleted or event.side is None:
             return None
 
         cls = event.cls
         if cls in _STRIKE_KIND:
             return self._score_strike(event)
+        if cls == "fall":
+            return self._award(
+                _other(event.side),
+                self.ruleset.scoring.takedown,
+                "fall: opponent stayed standing",
+                event,
+            )
         if cls == "takedown":
-            return self._award(event.side, self.ruleset.scoring.takedown, "takedown", event)
+            return self._award(
+                _other(event.side),
+                self.ruleset.scoring.both_fall_later_faller,
+                "both fall: later faller scores",
+                event,
+            )
         if cls == "ring_out":
             return self._award(
                 _other(event.side),
@@ -104,7 +115,6 @@ class RulesEngine:
         return ScoreDelta(side=side, points=points, reason=reason, event_id=event.event_id)
 
     def score_deltas(self, events: Iterable[Event]) -> list[ScoreDelta]:
-        """Every award, in input order. No merging across effect types."""
         deltas = []
         for event in events:
             delta = self.score_event(event)

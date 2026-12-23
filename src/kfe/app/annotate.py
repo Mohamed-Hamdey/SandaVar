@@ -197,7 +197,7 @@ class AnnotatorWindow(QMainWindow):
         self.play_btn.clicked.connect(self.toggle_play)
         row.addWidget(self.play_btn)
 
-        for title, delta in (("−5", -5), ("−1", -1), ("+1", 1), ("+5", 5)):
+        for title, delta in (("-5", -5), ("-1", -1), ("+1", 1), ("+5", 5)):
             button = QPushButton(title)
             button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             button.clicked.connect(lambda _=False, d=delta: self.step(d))
@@ -228,7 +228,7 @@ class AnnotatorWindow(QMainWindow):
         legend.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         for i, (name, keys) in enumerate(self.event_keys.items()):
             legend.setItem(i, 0, QTableWidgetItem(name))
-            for col, (side, key) in enumerate(zip(("red", "blue"), keys), 1):
+            for col, (side, key) in enumerate(zip(("red", "blue"), keys, strict=True), 1):
                 item = QTableWidgetItem(key)
                 item.setForeground(QColor(SIDE_COLORS[side]))
                 legend.setItem(i, col, item)
@@ -268,7 +268,7 @@ class AnnotatorWindow(QMainWindow):
             shortcut.activated.connect(callback)
 
         for name, keys in self.event_keys.items():
-            for side, key in zip(("red", "blue"), keys):
+            for side, key in zip(("red", "blue"), keys, strict=True):
                 shortcut = QShortcut(QKeySequence(key), self)
                 shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
                 shortcut.activated.connect(lambda s=side, c=name: self.add_label(s, c))

@@ -78,7 +78,7 @@ def test_exclusive_end_detected(tmp_path: Path) -> None:
 
 def test_histogram_orders_by_frequency() -> None:
     hist = convention_histogram([(0, 0), (0, 0), (0, -1)])
-    assert list(hist)[0] == "start+0,end+0"
+    assert next(iter(hist)) == "start+0,end+0"
     assert hist["start+0,end-1"] == 1
 
 

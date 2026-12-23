@@ -2,23 +2,40 @@ ontology_version: 1
 sides: [red, blue]
 zones: [head, torso, thigh, other]
 
+# ACTOR is the fighter you press the key FOR. Points direction is decided by
+# the engine from the ruleset, not by this file.
+#
+#   fall      press for the fighter who GOES DOWN, opponent stays standing.
+#             Opponent scores 2. (ruleset key: takedown, Art. 21.1.2)
+#   takedown  BOTH go down, one after the other. Press for the one who hits
+#             the mat FIRST. The opponent (later faller) scores 1.
+#             (ruleset key: both_fall_later_faller, Art. 21.2.3)
+#             If both hit at the SAME instant, neither scores - do not label.
+#   ring_out  press for the fighter who LEAVES the platform. Opponent scores 2.
+#
+# CORRECTION LOG (R2): v1 originally documented takedown as `actor: taker`.
+# That was a documentation error. Annotators consistently marked the first
+# faller, verified against labelled frames. Stored labels are unchanged and
+# remain valid; only this description and the engine mapping were corrected.
+
 instant_events:
-  punch_landed:  {actor: attacker, attrs: [zone], key: "1", mirror_keys: {red: "Q", blue: "U"}}
-  punch_blocked: {actor: attacker, attrs: [],     key: "2", mirror_keys: {red: "W", blue: "I"}}
-  punch_missed:  {actor: attacker, attrs: [],     key: "3", mirror_keys: {red: "E", blue: "O"}}
-  kick_landed:   {actor: attacker, attrs: [zone], key: "4", mirror_keys: {red: "A", blue: "J"}}
-  kick_blocked:  {actor: attacker, attrs: [],     key: "5", mirror_keys: {red: "S", blue: "K"}}
-  kick_missed:   {actor: attacker, attrs: [],     key: "6", mirror_keys: {red: "D", blue: "L"}}
-  takedown:      {actor: taker,    attrs: [],     key: "T", mirror_keys: {red: "Z", blue: "M"}}
-  fall:          {actor: faller,  attrs: [],     key: "F", mirror_keys: {red: "X", blue: ","}}
-  ring_out:      {actor: leaver,  attrs: [],     key: "O", mirror_keys: {red: "C", blue: "."}}
+  punch_landed:  {actor: attacker, attrs: [zone], mirror_keys: {red: "Q", blue: "U"}}
+  punch_blocked: {actor: attacker, attrs: [],     mirror_keys: {red: "W", blue: "I"}}
+  punch_missed:  {actor: attacker, attrs: [],     mirror_keys: {red: "E", blue: "O"}}
+  kick_landed:   {actor: attacker, attrs: [zone], mirror_keys: {red: "A", blue: "J"}}
+  kick_blocked:  {actor: attacker, attrs: [],     mirror_keys: {red: "S", blue: "K"}}
+  kick_missed:   {actor: attacker, attrs: [],     mirror_keys: {red: "D", blue: "L"}}
+  takedown:      {actor: faller,   attrs: [],     mirror_keys: {red: "Z", blue: "M"}}
+  fall:          {actor: faller,   attrs: [],     mirror_keys: {red: "X", blue: ","}}
+  ring_out:      {actor: leaver,   attrs: [],     mirror_keys: {red: "C", blue: "."}}
 
+# Not yet implemented in the annotator. Keys chosen to avoid all mirror keys.
 segment_events:
-  clinch:       {actor: none, key: "C"}
-  round_active: {actor: none, key: "A"}
+  clinch:       {actor: none, key: "B"}
+  round_active: {actor: none, key: "V"}
 
-macros:
-  takedown: [takedown, fall]
+# Pass 2 zone assignment. Moved off Q/W/E, which are strike mirror keys.
+zone_keys: {head: "H", torso: "T", thigh: "G", other: "N"}
 
-reserved_keys: ["Tab", "Q", "W", "E", "R", "Z", "Backspace", "Enter", ",", ".", "Space"]
-zone_keys: {head: "Q", torso: "W", thigh: "E", other: "R"}
+# Navigation only. The previous list wrongly reserved six active mirror keys.
+reserved_keys: ["Tab", "Backspace", "Enter", "Space", "Escape"]

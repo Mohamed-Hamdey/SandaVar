@@ -8,6 +8,8 @@ from typing import Annotated
 
 import typer
 
+from kfe.core.types import Event
+from kfe.data.label_audit import build_audit, count_class_per_match, read_jsonl
 from kfe.media.probe import (
     frame_count_status,
     parse_count,
@@ -29,12 +31,18 @@ from kfe.perception.audit import (
     match_summary,
     persons_histogram,
 )
+from kfe.rules.scoring import RulesEngine
 
 app = typer.Typer(help="KungfuEyes", no_args_is_help=True)
 media = typer.Typer(help="Media foundation", no_args_is_help=True)
 app.add_typer(media, name="media")
 perception = typer.Typer(help="Perception cache", no_args_is_help=True)
 app.add_typer(perception, name="perception")
+data = typer.Typer(help="Canonical labels", no_args_is_help=True)
+app.add_typer(data, name="data")
+
+_DEFAULT_CANON = Path("data/annotations/canonical")
+_DEFAULT_PROBE_CSV = Path("data/media/probe.csv")
 
 _DEFAULT_POSES = Path("data/poses")
 _DEFAULT_PERCEPTION_OUT = Path("data/perception")
@@ -213,6 +221,132 @@ def perception_align(
                 f"  {audit.shot_id}: {shot.start_sec:.2f}-{shot.end_sec:.2f}s"
                 f" dur={shot.duration_sec:.2f}s frames={audit.n_frames}"
             )
+
+
+@data.command("audit")
+def data_audit(
+    canon: Annotated[Path, typer.Option(help="Canonical JSONL directory")] = _DEFAULT_CANON,
+    shots: Annotated[Path, typer.Option(help="Shot index CSV")] = _DEFAULT_SHOTS,
+    poses: Annotated[Path, typer.Option(help="Pose directory")] = _DEFAULT_POSES,
+    probe: Annotated[Path, typer.Option(help="Measured probe CSV")] = _DEFAULT_PROBE_CSV,
+) -> None:
+    """Audit canonical labels: counts, coverage, duplicates, schema, scoring."""
+    from kfe.data.label_audit import to_markdown
+
+    report = build_audit(canon, shots, poses, probe)
+    text = to_markdown(report)
+    typer.echo(text)
+    canon.parent.mkdir(parents=True, exist_ok=True)
+    (canon.parent / "label_audit.md").write_text(text, encoding="utf-8")
+
+    engine = RulesEngine()
+    typer.echo("\n## Physics scoring (strikes unscored until zone pass)\n")
+    typer.echo("| match | red | blue | fall | takedown | ring_out |")
+    typer.echo("| --- | --- | --- | --- | --- | --- |")
+    grand = {"red": 0, "blue": 0}
+    for path in sorted(canon.glob("*.jsonl")):
+        events = [
+            Event(
+                event_id=r["event_id"],
+                video_id=r["video_id"],
+                cls=r["cls"],
+                side=r["side"],
+                t=r["t"],
+                frame=r["frame"],
+                zone=r["zone"],
+                start_t=r["start_t"],
+                end_t=r["end_t"],
+                start_frame=None,
+                end_frame=None,
+                source=r["source"],
+                annotator=r.get("tool", ""),
+                session="r3",
+                ontology_version=r["ontology_version"],
+                ontology_hash="r3",
+            )
+            for r in read_jsonl(path)
+        ]
+        totals = engine.score_events(events)
+        contrib = {"fall": 0, "takedown": 0, "ring_out": 0}
+        for event in events:
+            delta = engine.score_event(event)
+            if delta is not None and event.cls in contrib:
+                contrib[event.cls] += delta.points
+        grand["red"] += totals["red"]
+        grand["blue"] += totals["blue"]
+        typer.echo(
+            f"| {path.stem} | {totals['red']} | {totals['blue']} |"
+            f" {contrib['fall']} | {contrib['takedown']} | {contrib['ring_out']} |"
+        )
+    typer.echo(f"\nGRAND red={grand['red']} blue={grand['blue']}")
+    typer.echo("NOTE: strikes contribute 0 while zone is null. Not fight scores.")
+
+
+@data.command("review")
+def data_review(
+    cls: Annotated[str, typer.Option(help="Event class to review")] = "fall",
+    canon: Annotated[Path, typer.Option(help="Canonical JSONL dir")] = _DEFAULT_CANON,
+    proxies: Annotated[Path, typer.Option(help="Proxy video dir")] = Path("data/proxies"),
+    out: Annotated[Path, typer.Option(help="Output image dir")] = Path("data/review"),
+    context: Annotated[int, typer.Option(help="Frames of context")] = 15,
+) -> None:
+    """One contact sheet per event of a class, for visual QA."""
+    import cv2
+    import numpy as np
+
+    out_dir = out / cls
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows_by_match = {q.stem: read_jsonl(q) for q in sorted(canon.glob("*.jsonl"))}
+    per_match = count_class_per_match(rows_by_match, cls)
+
+    total = 0
+    for vid in sorted(per_match):
+        events = [r for r in rows_by_match[vid] if r["cls"] == cls]
+        if not events:
+            continue
+        proxy = proxies / f"{vid}.mp4"
+        if not proxy.exists():
+            typer.echo(f"WARN no proxy: {proxy}")
+            continue
+        cap = cv2.VideoCapture(str(proxy))
+        n_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        for ev in sorted(events, key=lambda r: r["frame"]):
+            F, side, fps = ev["frame"], ev["side"], float(ev["fps"])
+            strip = []
+            for off in (-context, 0, context, 2 * context):
+                idx = max(0, min(n_frames - 1, F + off))
+                cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+                ok, img = cap.read()
+                if not ok:
+                    img = np.zeros((270, 480, 3), np.uint8)
+                img = cv2.resize(img, (480, 270))
+                cv2.putText(
+                    img, f"{off:+d}", (8, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 255), 2
+                )
+                strip.append(img)
+            sheet = np.hstack(strip)
+            head = np.zeros((52, sheet.shape[1], 3), np.uint8)
+            cv2.putText(
+                head,
+                f"{total:02d} {vid} F={F} t={F / fps:.2f}s side={side.upper()}",
+                (8, 36),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.8,
+                (255, 255, 255),
+                2,
+            )
+            cv2.imwrite(
+                str(out_dir / f"{total:03d}_{vid}_{F}_{side}.jpg"), np.vstack([head, sheet])
+            )
+            total += 1
+        cap.release()
+
+    typer.echo(f"wrote {total} contact sheets -> {out_dir}")
+    typer.echo("")
+    typer.echo(f"| match | {cls} |")
+    typer.echo("| --- | --- |")
+    for vid in sorted(per_match):
+        typer.echo(f"| {vid} | {per_match[vid]} |")
 
 
 def main() -> None:

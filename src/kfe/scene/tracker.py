@@ -1,167 +1,120 @@
-"""Identity continuity tracker using Hungarian matching + IoU."""
+"""Identity continuity tracker.
+
+Colour is authoritative. select_fighters already requires torso AND headgear
+colour agreement, so when it fills both slots we accept its labelling as-is.
+Position (IoU + torso distance) is used only to FLAG a continuity conflict for
+audit sampling, and previous detections are carried forward to fill gaps.
+
+Stage 1 fixes:
+  B1  the unmatched-current fallback used to overwrite an occupied slot,
+      destroying a valid detection (observed as lost ring_out frames).
+  B2  carry-forward was never implemented: prev was overwritten with None,
+      so max_misses could not bridge a gap.
+"""
+
+from __future__ import annotations
 
 import numpy as np
-from scipy.optimize import linear_sum_assignment
 
-# COCO keypoint indices for torso distance calculation
-TORSO_KPS = [5, 6, 11, 12]  # L/R shoulder, L/R hip
+TORSO_KPS = [5, 6, 11, 12]
 
 
 def compute_iou(box1: np.ndarray, box2: np.ndarray) -> float:
-    """Compute IoU between two xyxy boxes."""
+    """IoU between two xyxy boxes."""
     x1 = max(box1[0], box2[0])
     y1 = max(box1[1], box2[1])
     x2 = min(box1[2], box2[2])
     y2 = min(box1[3], box2[3])
-
     inter = max(0, x2 - x1) * max(0, y2 - y1)
     area1 = (box1[2] - box1[0]) * (box1[3] - box1[1])
     area2 = (box2[2] - box2[0]) * (box2[3] - box2[1])
-
     if area1 == 0 or area2 == 0:
         return 0.0
-    return inter / (area1 + area2 - inter)
+    return float(inter / (area1 + area2 - inter))
 
 
 def compute_torso_distance(kpts1: np.ndarray, kpts2: np.ndarray) -> float:
-    """Mean Euclidean distance between torso keypoints of two detections."""
+    """Mean Euclidean distance between confident torso keypoints."""
     dists = []
     for idx in TORSO_KPS:
         if idx < len(kpts1) and idx < len(kpts2):
             if kpts1[idx, 2] > 0.3 and kpts2[idx, 2] > 0.3:
-                d = np.linalg.norm(kpts1[idx, :2] - kpts2[idx, :2])
-                dists.append(d)
-    return np.mean(dists) if dists else 9999.0
+                dists.append(float(np.linalg.norm(kpts1[idx, :2] - kpts2[idx, :2])))
+    return float(np.mean(dists)) if dists else 9999.0
 
 
 class FighterTracker:
-    """Maintains Red/Blue identity across frames via Hungarian matching."""
+    """Keeps red/blue identity across frames without discarding detections."""
 
-    def __init__(self, iou_threshold: float = 0.3, max_dist: float = 80.0):
+    def __init__(
+        self,
+        iou_threshold: float = 0.3,
+        max_dist: float = 80.0,
+        max_misses: int = 15,
+    ) -> None:
         self.iou_threshold = iou_threshold
         self.max_dist = max_dist
+        self.max_misses = max_misses
         self.prev_red: dict | None = None
         self.prev_blue: dict | None = None
         self.miss_count_red = 0
         self.miss_count_blue = 0
-        self.max_misses = 15  # ~0.5s at 30fps before identity reset
+
+    def _cost(self, prev: dict, curr: dict) -> float:
+        iou = compute_iou(prev["box"], curr["box"])
+        dist = compute_torso_distance(prev["kpts"], curr["kpts"])
+        return (1.0 - iou) * 2.0 + (dist / self.max_dist)
+
+    def _continuity_conflict(self, curr_red: dict, curr_blue: dict) -> bool:
+        """True when position strongly suggests the colour labels are swapped.
+
+        Reported for audit oversampling; never used to override colour.
+        """
+        if self.prev_red is None or self.prev_blue is None:
+            return False
+        if (
+            compute_iou(self.prev_red["box"], curr_blue["box"]) < self.iou_threshold
+            or compute_iou(self.prev_blue["box"], curr_red["box"]) < self.iou_threshold
+        ):
+            return False
+        same = self._cost(self.prev_red, curr_red) + self._cost(self.prev_blue, curr_blue)
+        cross = self._cost(self.prev_red, curr_blue) + self._cost(self.prev_blue, curr_red)
+        return cross + 0.5 < same
 
     def update(self, current_result: dict) -> dict:
-        """Match current detections to previous identities.
-
-        Args:
-            current_result: Output from select_fighters() for current frame
-
-        Returns:
-            Same structure but with consistent 'red'/'blue' assignments
-        """
         curr_red = current_result.get("red")
         curr_blue = current_result.get("blue")
-
-        # If no previous state, accept current as-is
-        if self.prev_red is None and self.prev_blue is None:
-            self.prev_red = curr_red
-            self.prev_blue = curr_blue
-            self.miss_count_red = 0 if curr_red else 1
-            self.miss_count_blue = 0 if curr_blue else 1
-            return current_result
-
-        # Build cost matrix for Hungarian matching
-        prev_fighters = []
-        prev_labels = []
-        if self.prev_red is not None:
-            prev_fighters.append(self.prev_red)
-            prev_labels.append("red")
-        if self.prev_blue is not None:
-            prev_fighters.append(self.prev_blue)
-            prev_labels.append("blue")
-
-        curr_fighters = []
-        curr_labels_map = {}
-        if curr_red is not None:
-            curr_fighters.append(curr_red)
-            curr_labels_map[len(curr_fighters) - 1] = "red"
-        if curr_blue is not None:
-            curr_fighters.append(curr_blue)
-            curr_labels_map[len(curr_fighters) - 1] = "blue"
-
-        n_prev = len(prev_fighters)
-        n_curr = len(curr_fighters)
-
-        result = {
-            "red": None,
-            "blue": None,
-            "referee_indices": current_result.get("referee_indices", []),
-            "ignored_indices": current_result.get("ignored_indices", []),
+        result: dict = {
+            "red": curr_red,
+            "blue": curr_blue,
+            "referee_indices": list(current_result.get("referee_indices", [])),
+            "ignored_indices": list(current_result.get("ignored_indices", [])),
+            "carried_red": False,
+            "carried_blue": False,
+            "continuity_conflict": False,
         }
 
-        if n_prev == 0 or n_curr == 0:
-            # No match possible; carry forward or reset
-            if n_curr > 0:
-                for c in curr_fighters:
-                    label = curr_labels_map[curr_fighters.index(c)]
-                    result[label] = c
-            self._update_miss_counts(curr_red, curr_blue)
-            self.prev_red = curr_red
-            self.prev_blue = curr_blue
+        if curr_red is not None and curr_blue is not None:
+            result["continuity_conflict"] = self._continuity_conflict(curr_red, curr_blue)
+            self.prev_red, self.prev_blue = curr_red, curr_blue
+            self.miss_count_red = 0
+            self.miss_count_blue = 0
             return result
 
-        # Cost matrix: lower = better match
-        cost = np.zeros((n_prev, n_curr))
-        for i, pf in enumerate(prev_fighters):
-            for j, cf in enumerate(curr_fighters):
-                iou = compute_iou(pf["box"], cf["box"])
-                dist = compute_torso_distance(pf["kpts"], cf["kpts"])
-                # Combined cost: high IoU + low distance = good match
-                cost[i, j] = (1.0 - iou) * 2.0 + (dist / self.max_dist)
-
-        # Hungarian assignment
-        row_ind, col_ind = linear_sum_assignment(cost)
-
-        matched_prev = set()
-        matched_curr = set()
-
-        for r, c in zip(row_ind, col_ind, strict=False):
-            if cost[r, c] < 1.5:  # Threshold for valid match
-                label = prev_labels[r]
-                result[label] = curr_fighters[c]
-                matched_prev.add(r)
-                matched_curr.add(c)
-
-        # Handle unmatched
-        for i in range(n_prev):
-            if i not in matched_prev:
-                self._increment_miss(prev_labels[i])
-        for j in range(n_curr):
-            if j not in matched_curr:
-                label = curr_labels_map[j]
-                result[label] = curr_fighters[j]
-
-        # Update state
-        self.prev_red = result["red"]
-        self.prev_blue = result["blue"]
-        self._update_miss_counts(result["red"], result["blue"])
-
+        for label in ("red", "blue"):
+            prev_attr = f"prev_{label}"
+            miss_attr = f"miss_count_{label}"
+            if result[label] is not None:
+                setattr(self, prev_attr, result[label])
+                setattr(self, miss_attr, 0)
+                continue
+            prev = getattr(self, prev_attr)
+            misses = getattr(self, miss_attr)
+            if prev is not None and misses < self.max_misses:
+                result[label] = prev
+                result[f"carried_{label}"] = True
+                setattr(self, miss_attr, misses + 1)
+            else:
+                setattr(self, prev_attr, None)
+                setattr(self, miss_attr, 0)
         return result
-
-    def _increment_miss(self, label: str):
-        if label == "red":
-            self.miss_count_red += 1
-            if self.miss_count_red > self.max_misses:
-                self.prev_red = None
-                self.miss_count_red = 0
-        else:
-            self.miss_count_blue += 1
-            if self.miss_count_blue > self.max_misses:
-                self.prev_blue = None
-                self.miss_count_blue = 0
-
-    def _update_miss_counts(self, curr_red, curr_blue):
-        self.miss_count_red = 0 if curr_red else self.miss_count_red + 1
-        self.miss_count_blue = 0 if curr_blue else self.miss_count_blue + 1
-        if self.miss_count_red > self.max_misses:
-            self.prev_red = None
-            self.miss_count_red = 0
-        if self.miss_count_blue > self.max_misses:
-            self.prev_blue = None
-            self.miss_count_blue = 0

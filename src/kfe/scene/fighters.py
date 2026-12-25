@@ -174,6 +174,11 @@ def select_fighters(
     head_dominance: float = 1.2,
     min_size_ratio: float = 0.15,
     max_pair_ratio: float = 0.20,
+    ring_margin_px: float = RING_BORDER_MARGIN_PX,
+    head_abstain_floor: float = 0.0,
+    aspect_min_ratio: float = 0.6,
+    aspect_min_height: float = 100.0,
+    ring_mode: str = "hard",
 ) -> dict[str, Any]:
     """Select red/blue fighters. Eligibility requires torso AND headgear color
     agreement (head abstains when not detected). Size priors reject background
@@ -212,9 +217,9 @@ def select_fighters(
         if avg_conf_raw < min_confidence:
             results["ignored_indices"].append(i)
             continue
-        if poly is not None:
+        if poly is not None and ring_mode == "hard":
             ground_pt = _get_ground_point(boxes[i], kp)
-            inside = cv2.pointPolygonTest(poly, ground_pt, False) >= -RING_BORDER_MARGIN_PX
+            inside = cv2.pointPolygonTest(poly, ground_pt, False) >= -ring_margin_px
             if not inside:
                 results["ignored_indices"].append(i)
                 continue
@@ -223,7 +228,7 @@ def select_fighters(
         bx1, by1, bx2, by2 = boxes[i]
         bh = by2 - by1
         bw = bx2 - bx1
-        if bh < bw * 0.6 or bh < 100:
+        if bh < bw * aspect_min_ratio or bh < aspect_min_height:
             results["ignored_indices"].append(i)
             continue
 
@@ -276,13 +281,24 @@ def select_fighters(
             c["blue_score"] > min_color_ratio and c["blue_score"] > c["red_score"] * dominance_ratio
         )
 
+    def _head_uninformative(c: dict) -> bool:
+        """Abstain when the head patch carries no team-colour evidence at all.
+
+        A localized-but-off-target patch (face, skin, mat, opponent) must not
+        veto a fighter whose torso colour is strong.
+        """
+        hr, hb = c["head_red"], c["head_blue"]
+        if hr is None or hb is None:
+            return True
+        return max(hr, hb) < head_abstain_floor
+
     def head_says_red(c: dict) -> bool:
-        if c["head_red"] is None:
+        if _head_uninformative(c):
             return True  # abstain -> don't reject
         return c["head_red"] > head_min_ratio and c["head_red"] > c["head_blue"] * head_dominance
 
     def head_says_blue(c: dict) -> bool:
-        if c["head_blue"] is None:
+        if _head_uninformative(c):
             return True
         return c["head_blue"] > head_min_ratio and c["head_blue"] > c["head_red"] * head_dominance
 
